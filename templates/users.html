@@ -1,0 +1,666 @@
+{% extends 'base.html' %}
+
+{% block title %}User Rankings - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5" style="background: linear-gradient(135deg, rgb(15, 23, 42), #1e293b); color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3" style="color: #ffffff !important; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);">User Rankings</h1>
+                <p class="lead mb-0" style="color: #e2e8f0 !important; font-size: 1.2rem;">Top contributors and most active users in our community</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{% url 'add_feedback' %}" class="btn btn-warning btn-lg" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); border: none; color: white; font-weight: 600;">
+                    <i class="fas fa-plus me-2"></i>Add Feedback
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="py-4" style="background: var(--bg-secondary);">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label fw-semibold">Sort By</label>
+                                <select class="form-select" id="sortBy">
+                                    <option value="score">Overall Score (default)</option>
+                                    <option value="useful">Most Useful Comments</option>
+                                    <option value="total">Most Feedbacks</option>
+                                    <option value="recency">Most Recent Activity</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label fw-semibold">Profession</label>
+                                <select class="form-select" id="professionFilter">
+                                    <option value="">All Professions</option>
+                                    <option value="Engineer">Engineer</option>
+                                    <option value="Doctor">Doctor</option>
+                                    <option value="Teacher">Teacher</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Business Owner">Business Owner</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label fw-semibold">Time Period</label>
+                                <select class="form-select" id="timeFilter">
+                                    <option value="all">All Time</option>
+                                    <option value="month">This Month</option>
+                                    <option value="week">This Week</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <button class="btn btn-primary w-100" onclick="applyFilters()">
+                                    <i class="fas fa-filter me-2"></i>Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Cards -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card bg-primary text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card bg-success text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalFeedbacks">0</h3>
+                        <p>Total Feedbacks</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card bg-info text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="avgRating">0.0</h3>
+                        <p>Average Rating</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-card bg-warning text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="topContributor">-</h3>
+                        <p>Top Contributor</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Rankings List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-trophy me-2"></i>User Rankings
+                            </h5>
+                            <button type="button" class="btn btn-outline-light btn-xs" onclick="toggleRankingInfo()" title="How are users ranked?">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                        <div id="rankingInfoText" class="mt-2" style="display: none; font-size: 12px; line-height: 1.4; color: #e2e8f0;">
+                            <div class="p-2" style="background: rgba(255,255,255,0.1); border-radius: 5px; border-left: 3px solid #fbbf24;">
+                                <strong>How Users Are Ranked:</strong> 
+                                <br>• <strong>Useful comments (50%):</strong> Relevant feedback gets highest priority
+                                <br>• <strong>Total feedbacks (30%):</strong> Overall activity matters
+                                <br>• <strong>Recent activity (20%):</strong> Stay active for bonus points
+                                <br><strong>Simple tip:</strong> Write relevant reviews regularly to rank higher!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="usersList" class="users-list">
+                            <!-- Users will be loaded here -->
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav aria-label="Users pagination" class="mt-4">
+                            <ul class="pagination justify-content-center" id="pagination">
+                                <!-- Pagination will be generated here -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ranking Information Modal -->
+<div class="modal fade" id="rankingInfoModal" tabindex="-1" aria-labelledby="rankingInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+            <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                <h5 class="modal-title" id="rankingInfoModalLabel" style="color: var(--text-primary);">
+                    <i class="fas fa-trophy me-2 text-warning"></i>How Users Are Ranked
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="color: var(--text-primary);">
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-primary mb-3">Engagement Quality Score Algorithm</h6>
+                        <p class="mb-4">Users are ranked using a comprehensive scoring system that considers multiple factors to ensure fair and meaningful rankings.</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="info-card p-3" style="background: var(--bg-secondary); border-radius: 10px; border: 1px solid var(--border-color);">
+                                    <h6 class="text-warning mb-2">
+                                        <i class="fas fa-star me-2"></i>Base Score
+                                    </h6>
+                                    <p class="mb-0 small">Only quality feedbacks (3+ stars) count toward your base score. This ensures only meaningful contributions are rewarded.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-card p-3" style="background: var(--bg-secondary); border-radius: 10px; border: 1px solid var(--border-color);">
+                                    <h6 class="text-success mb-2">
+                                        <i class="fas fa-chart-line me-2"></i>Quality Multiplier
+                                    </h6>
+                                    <p class="mb-0 small">Your average rating given (1.0x to 2.0x multiplier). Higher average ratings = higher ranking boost.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-card p-3" style="background: var(--bg-secondary); border-radius: 10px; border: 1px solid var(--border-color);">
+                                    <h6 class="text-info mb-2">
+                                        <i class="fas fa-clock me-2"></i>Recency Bonus
+                                    </h6>
+                                    <p class="mb-0 small">Recent activity gets a bonus (0.8x to 1.2x). Active users who contribute regularly rank higher.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-card p-3" style="background: var(--bg-secondary); border-radius: 10px; border: 1px solid var(--border-color);">
+                                    <h6 class="text-purple mb-2">
+                                        <i class="fas fa-globe me-2"></i>Diversity Bonus
+                                    </h6>
+                                    <p class="mb-0 small">Users who review different businesses get a bonus (1.0x to 1.5x). Encourages diverse feedback.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1)); border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                            <h6 class="text-primary mb-2">
+                                <i class="fas fa-calculator me-2"></i>Final Score Formula
+                            </h6>
+                            <p class="mb-2 small">Engagement Score = Base Score × Quality Multiplier × Recency Multiplier × Diversity Bonus × Consistency Bonus</p>
+                            <p class="mb-0 small text-muted">
+                                <strong>Quality Threshold:</strong> 3.0 stars minimum | 
+                                <strong>Recency Window:</strong> 30 days | 
+                                <strong>Spam Filter:</strong> Non-spam feedbacks only
+                            </p>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6 class="text-success mb-2">
+                                <i class="fas fa-lightbulb me-2"></i>Tips to Improve Your Ranking
+                            </h6>
+                            <ul class="small mb-0">
+                                <li>Give detailed, helpful feedback (3+ stars)</li>
+                                <li>Review different businesses regularly</li>
+                                <li>Maintain consistent quality in your reviews</li>
+                                <li>Stay active and contribute regularly</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Got it!</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .stat-content h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-content p {
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
+
+    .user-card {
+        border: 1px solid #334155 !important;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        background: #1e293b !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .user-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-color);
+    }
+
+    .user-rank {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        min-width: 40px;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary-color);
+    }
+
+    .user-stats {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 0.5rem;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        min-width: 80px;
+        border: 1px solid var(--border-color);
+    }
+
+    .stat-item h6 {
+        margin-bottom: 0.25rem;
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .stat-item small {
+        color: var(--text-muted);
+    }
+
+    .rank-badge {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .rank-1 { background: #ffd700; color: #000; }
+    .rank-2 { background: #c0c0c0; color: #000; }
+    .rank-3 { background: #cd7f32; color: #fff; }
+    .rank-other { background: var(--primary-color); color: #fff; }
+
+    /* User cards - non-clickable */
+    .user-card {
+        cursor: default !important;
+    }
+
+    .text-purple {
+        color: #8b5cf6 !important;
+    }
+
+    .info-card {
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-xs {
+        padding: 1px 4px !important;
+        font-size: 10px !important;
+        line-height: 1 !important;
+        border-radius: 3px !important;
+    }
+
+    .btn-xs:hover {
+        transform: scale(1.1);
+        transition: all 0.2s ease;
+    }
+
+    #rankingInfoText {
+        transition: all 0.3s ease;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+    let allUsers = [];
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        loadUserRankings();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        // Filter changes
+        document.getElementById('sortBy').addEventListener('change', applyFilters);
+        document.getElementById('professionFilter').addEventListener('change', applyFilters);
+        document.getElementById('timeFilter').addEventListener('change', applyFilters);
+    }
+
+    async function loadUserRankings() {
+        try {
+            showLoading();
+            
+            // Load user statistics
+            await loadUserStatistics();
+            
+            // Load user rankings
+            await loadUsers();
+            
+        } catch (error) {
+            console.error('Error loading user rankings:', error);
+            showToast('Failed to load user rankings', 'danger');
+        }
+    }
+
+    async function loadUserStatistics() {
+        try {
+            // Use the user rankings API to get comprehensive statistics
+            const response = await fetch('/User/user/rankings/?limit=1000'); // Get all users
+            const data = await response.json();
+            const users = data.rankings || [];
+            
+            // Calculate statistics
+            const totalUsers = users.length;
+            const totalFeedbacks = users.reduce((sum, user) => sum + (user.total_feedback_count || 0), 0);
+            const avgRating = users.length > 0 ? 
+                (users.reduce((sum, user) => sum + (user.average_rating_given || 0), 0) / users.length).toFixed(1) : 0;
+            
+            // Find top contributor
+            const topContributor = users.reduce((top, user) => 
+                (user.total_feedback_count || 0) > (top.total_feedback_count || 0) ? user : top, users[0] || {});
+            
+            // Update statistics
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalFeedbacks').textContent = totalFeedbacks;
+            document.getElementById('avgRating').textContent = avgRating;
+            document.getElementById('topContributor').textContent = topContributor.username || '-';
+            
+        } catch (error) {
+            console.error('Error loading user statistics:', error);
+        }
+    }
+
+    async function loadUsers() {
+        try {
+            const sortBy = document.getElementById('sortBy').value;
+            const profession = document.getElementById('professionFilter').value;
+            const timeFilter = document.getElementById('timeFilter').value;
+            
+            // Use the user rankings API to get users with feedback data
+            const params = new URLSearchParams({
+                limit: 50,
+                order_by: sortBy,
+                order_dir: 'desc'
+            });
+
+            if (profession) params.append('profession', profession);
+
+            // Map timeFilter to date_after
+            const today = new Date();
+            if (timeFilter === 'week') {
+                const weekAgo = new Date(today);
+                weekAgo.setDate(today.getDate() - 7);
+                params.append('date_after', weekAgo.toISOString().slice(0,10));
+            } else if (timeFilter === 'month') {
+                const monthAgo = new Date(today);
+                monthAgo.setMonth(today.getMonth() - 1);
+                params.append('date_after', monthAgo.toISOString().slice(0,10));
+            }
+            
+            const response = await fetch(`/User/user/rankings/?${params}`);
+            const data = await response.json();
+            
+            allUsers = data.rankings || [];
+            totalPages = 1; // Rankings API doesn't support pagination, so we'll handle it client-side
+            
+            renderUsers();
+            setupPagination();
+            
+        } catch (error) {
+            console.error('Error loading users:', error);
+            showToast('Failed to load users', 'danger');
+        }
+    }
+
+    function renderUsers() {
+        const container = document.getElementById('usersList');
+        container.innerHTML = '';
+        
+        if (allUsers.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No users found</h5>
+                    <p class="text-muted">Try adjusting your filters</p>
+                </div>
+            `;
+            return;
+        }
+        
+        allUsers.forEach((user, index) => {
+            const userCard = createUserCard(user, index + 1);
+            container.appendChild(userCard);
+        });
+    }
+
+    function createUserCard(user, rank) {
+        const card = document.createElement('div');
+        card.className = 'user-card position-relative';
+        
+        const rankClass = rank <= 3 ? `rank-${rank}` : 'rank-other';
+        const rankBadge = rank <= 3 ? `<div class="rank-badge ${rankClass}">${rank}</div>` : '';
+        
+        card.innerHTML = `
+            ${rankBadge}
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <div class="user-rank me-3">#${rank}</div>
+                        <div class="user-avatar-container me-3">
+                            ${user.profile_picture ? 
+                                `<img src="${user.profile_picture}" alt="${user.username}" class="user-avatar">` :
+                                `<div class="user-avatar bg-primary text-white d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user fa-lg"></i>
+                                </div>`
+                            }
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1" style="color: var(--text-primary);">${user.username}</h5>
+                            <p class="mb-1" style="color: var(--text-muted);">@${user.username}</p>
+                            <div class="d-flex gap-3">
+                                <small style="color: var(--text-muted);">
+                                    <i class="fas fa-briefcase me-1"></i>${user.profession || 'Not specified'}
+                                </small>
+                                <small style="color: var(--text-muted);">
+                                    <i class="fas fa-calendar me-1"></i>Joined ${new Date(user.date_joined).toLocaleDateString()}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="user-stats">
+                        <div class="stat-item">
+                            <h6>${user.total_feedback_count || 0}</h6>
+                            <small>Feedbacks Given</small>
+                        </div>
+                        <div class="stat-item">
+                            <h6>${user.average_rating_given ? Number(user.average_rating_given).toFixed(1) : '0.0'}</h6>
+                            <small>Avg Rating Given</small>
+                        </div>
+                        <div class="stat-item">
+                            <h6>${user.is_verified ? '✓' : '○'}</h6>
+                            <small>Verified</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Explicitly prevent any click navigation
+        card.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        });
+        
+        return card;
+    }
+
+    function setupPagination() {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+        
+        if (totalPages <= 1) return;
+        
+        // Previous button
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>`;
+        pagination.appendChild(prevLi);
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i})">${i}</a>`;
+            pagination.appendChild(li);
+        }
+        
+        // Next button
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>`;
+        pagination.appendChild(nextLi);
+    }
+
+    function changePage(page) {
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        loadUsers();
+    }
+
+    function applyFilters() {
+        currentPage = 1;
+        loadUsers();
+    }
+
+    function showLoading() {
+        const container = document.getElementById('usersList');
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Loading user rankings...</p>
+            </div>
+        `;
+    }
+
+    // Navigation function for viewing user profiles
+    function viewUserProfile(userId) {
+        // Navigate to user detail page
+        window.location.href = `/User/user/${userId}/`;
+    }
+
+    // Toggle ranking information display
+    function toggleRankingInfo() {
+        const infoText = document.getElementById('rankingInfoText');
+        if (infoText.style.display === 'none' || infoText.style.display === '') {
+            infoText.style.display = 'block';
+        } else {
+            infoText.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

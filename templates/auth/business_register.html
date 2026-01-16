@@ -1,0 +1,754 @@
+{% extends 'base.html' %}
+
+{% block title %}Business Registration - BusinessFeedback{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-primary text-white">
+<div class="container">
+<div class="row align-items-center">
+<div class="col-lg-8" data-aos="fade-right">
+<h1 class="display-4 fw-bold mb-3">Register Your Business</h1>
+<p class="lead mb-0">Create a business account and start receiving valuable customer feedback</p>
+</div>
+<div class="col-lg-4 text-end" data-aos="fade-left">
+<a href="{% url 'user_register' %}" class="btn btn-light btn-lg">
+<i class="fas fa-user me-2"></i>Create User Account
+</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="py-5">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-lg-10">
+<div class="card shadow-lg border-0">
+<div class="card-header bg-primary text-white text-center py-4">
+<h3 class="mb-0">
+<i class="fas fa-building me-2"></i>Create Business Account
+</h3>
+<p class="mb-0 mt-2">Join businesses growing with customer feedback</p>
+</div>
+<div class="card-body p-5">
+<form id="businessRegisterForm" novalidate>
+{% csrf_token %}
+<div class="row g-4 mb-4">
+<div class="col-12">
+<h5 class="text-primary mb-3">
+<i class="fas fa-user-circle me-2"></i>Account Information
+</h5>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-user me-2"></i>Username *
+</label>
+<input type="text" class="form-control form-control-lg" id="username"
+placeholder="Choose a unique username..." required>
+<div class="invalid-feedback">Please enter a username.</div>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-envelope me-2"></i>Email Address *
+</label>
+<input type="email" class="form-control form-control-lg" id="email"
+placeholder="business@example.com" required>
+<div class="invalid-feedback">Please enter a valid email address.</div>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-lock me-2"></i>Password *
+</label>
+<input type="password" class="form-control form-control-lg" id="password1"
+placeholder="Create a strong password..." required>
+                                    <small class="form-text text-muted" style="font-size: 0.775rem;color: #2091f4ff;">
+                                        *must contain at least 8 characters, including uppercase, lowercase, number, and special character.
+                                    </small>
+<div class="invalid-feedback">Please enter a password.</div>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-lock me-2"></i>Confirm Password *
+</label>
+<input type="password" class="form-control form-control-lg" id="password2"
+placeholder="Confirm your password..." required>
+<div class="invalid-feedback">Passwords do not match.</div>
+</div>
+</div>
+
+<div class="row g-4 mb-4">
+<div class="col-12">
+<h5 class="text-primary mb-3">
+<i class="fas fa-id-card me-2"></i>Personal Information
+</h5>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-user me-2"></i>First Name
+</label>
+<input type="text" class="form-control form-control-lg" id="first_name"
+placeholder="Your first name">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-user me-2"></i>Last Name
+</label>
+<input type="text" class="form-control form-control-lg" id="last_name"
+placeholder="Your last name">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-phone me-2"></i>Phone Number
+</label>
+<input type="tel" class="form-control form-control-lg" id="phone_number"
+placeholder="+977-1-1234567">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-briefcase me-2"></i>Profession
+</label>
+<input type="text" class="form-control form-control-lg" id="profession"
+placeholder="Business Owner" value="Business Owner">
+</div>
+
+<div class="col-12">
+<label class="form-label fw-semibold">
+<i class="fas fa-map-marker-alt me-2"></i>Address
+</label>
+<textarea class="form-control" id="address" rows="2"
+placeholder="Your address..."></textarea>
+</div>
+</div>
+
+<div class="row g-4 mb-4">
+<div class="col-12">
+<h5 class="text-primary mb-3">
+<i class="fas fa-building me-2"></i>Business Information
+</h5>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-store me-2"></i>Business Name *
+</label>
+<input type="text" class="form-control form-control-lg" id="business_name"
+placeholder="Your business name..." required>
+<div class="invalid-feedback">Please enter your business name.</div>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-tags me-2"></i>Business Type *
+</label>
+<select class="form-select form-select-lg" id="business_type" required>
+<option value="">Select business type...</option>
+<option value="TECH">Technology</option>
+<option value="FOOD">Food & Beverage</option>
+<option value="HEALTH">Healthcare</option>
+<option value="EDU">Education</option>
+<option value="FIN">Finance</option>
+<option value="RETAIL">Retail</option>
+<option value="CONS">Consulting</option>
+<option value="ENT">Entertainment</option>
+</select>
+<div class="invalid-feedback">Please select a business type.</div>
+</div>
+
+<div class="col-12">
+<label class="form-label fw-semibold">
+<i class="fas fa-align-left me-2"></i>Business Description
+</label>
+<textarea class="form-control" id="business_description" rows="4"
+placeholder="Describe your business, services, and what makes it unique..."></textarea>
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-map-marker-alt me-2"></i>Business Location
+</label>
+<input type="text" class="form-control form-control-lg" id="business_location"
+placeholder="Business address or area...">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-phone me-2"></i>Business Phone
+</label>
+<input type="tel" class="form-control form-control-lg" id="business_phone"
+placeholder="Business phone number...">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-globe me-2"></i>Business Website
+</label>
+<input type="url" class="form-control form-control-lg" id="business_website"
+placeholder="https://www.yourbusiness.com">
+</div>
+
+<div class="col-md-6">
+<label class="form-label fw-semibold">
+<i class="fas fa-calendar me-2"></i>Established Date
+</label>
+<input type="date" class="form-control form-control-lg" id="established_date">
+</div>
+</div>
+
+<div class="mb-4">
+<div class="form-check">
+<input class="form-check-input" type="checkbox" id="terms" required>
+<label class="form-check-label" for="terms">
+I agree to the <a href="#" class="text-primary">Terms of Service</a> and
+<a href="#" class="text-primary">Privacy Policy</a>
+</label>
+<div class="invalid-feedback">You must agree to the terms and conditions.</div>
+</div>
+</div>
+
+<div class="text-center">
+<button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn" disabled>
+<i class="fas fa-building me-2"></i>Create Business Account
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-body text-center py-5">
+<div class="success-icon mb-4">
+<i class="fas fa-check-circle fa-5x text-success"></i>
+</div>
+<h4 class="text-success mb-3">Business Account Created Successfully!</h4>
+<p class="text-muted mb-4">Welcome to BusinessFeedback! You can now manage your business and view customer feedback.</p>
+<div class="d-flex gap-3 justify-content-center">
+<button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+<a href="/auth/business-dashboard/" class="btn btn-primary">Go to Dashboard</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Enhanced Form Styling for Better Visibility */
+.form-control, .form-select {
+background-color: var(--bg-card) !important;
+color: var(--text-primary) !important;
+border: 2px solid var(--border-color) !important;
+border-radius: 0.75rem !important;
+padding: 0.75rem 1rem !important;
+transition: all 0.3s ease !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+border-color: var(--primary-color) !important;
+box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25) !important;
+background-color: var(--bg-card) !important;
+color: var(--text-primary) !important;
+transform: translateY(-2px) !important;
+}
+
+.form-control::placeholder {
+color: var(--text-muted) !important;
+opacity: 0.8 !important;
+}
+
+.form-label {
+color: var(--text-primary) !important;
+font-weight: 600 !important;
+margin-bottom: 0.5rem !important;
+}
+
+.form-label i {
+color: var(--primary-color) !important;
+}
+
+/* Section Headers */
+h5.text-primary {
+color: var(--primary-color) !important;
+font-weight: 700 !important;
+border-bottom: 2px solid var(--primary-color) !important;
+padding-bottom: 0.5rem !important;
+}
+
+h5.text-primary i {
+color: var(--primary-color) !important;
+}
+
+/* Card Styling */
+.card {
+background: var(--bg-card) !important;
+border: 1px solid var(--border-color) !important;
+box-shadow: var(--shadow-lg) !important;
+}
+
+.card-header {
+background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+border-bottom: none !important;
+}
+
+.card-header h3 {
+color: white !important;
+font-weight: 700 !important;
+}
+
+.card-header p {
+color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Form Check Styling */
+.form-check-input {
+background-color: var(--bg-card) !important;
+border: 2px solid var(--border-color) !important;
+}
+
+.form-check-input:checked {
+background-color: var(--primary-color) !important;
+border-color: var(--primary-color) !important;
+}
+
+.form-check-label {
+color: var(--text-primary) !important;
+font-weight: 500 !important;
+}
+
+.form-check-label a {
+color: var(--primary-color) !important;
+text-decoration: none !important;
+font-weight: 600 !important;
+}
+
+.form-check-label a:hover {
+color: var(--primary-dark) !important;
+text-decoration: underline !important;
+}
+
+/* Invalid Feedback */
+.invalid-feedback {
+color: var(--danger-color) !important;
+font-weight: 500 !important;
+}
+
+.is-invalid {
+border-color: var(--danger-color) !important;
+box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+}
+
+/* Button Styling */
+.btn-primary {
+background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+border: none !important;
+color: white !important;
+font-weight: 600 !important;
+padding: 0.75rem 2rem !important;
+border-radius: 0.75rem !important;
+transition: all 0.3s ease !important;
+}
+
+.btn-primary:hover {
+transform: translateY(-2px) !important;
+box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3) !important;
+}
+
+.btn-primary:disabled {
+opacity: 0.6;
+cursor: not-allowed;
+transform: none !important;
+box-shadow: none !important;
+}
+
+.btn-light {
+background: var(--bg-card) !important;
+color: var(--text-primary) !important;
+border: 2px solid var(--border-color) !important;
+font-weight: 600 !important;
+}
+
+.btn-light:hover {
+background: var(--bg-hover) !important;
+border-color: var(--primary-color) !important;
+color: var(--primary-color) !important;
+}
+
+/* Success Icon Animation */
+.success-icon {
+animation: bounceIn 0.6s ease-out;
+}
+
+@keyframes bounceIn {
+0% { transform: scale(0.3); opacity: 0; }
+50% { transform: scale(1.05); }
+70% { transform: scale(0.9); }
+100% { transform: scale(1); opacity: 1; }
+}
+
+/* Password Strength Indicator */
+.password-strength {
+height: 4px;
+border-radius: 2px;
+margin-top: 0.5rem;
+transition: all 0.3s ease;
+}
+
+.password-strength.weak {
+background: var(--danger-color) !important;
+width: 25%;
+}
+
+.password-strength.fair {
+background: var(--warning-color) !important;
+width: 50%;
+}
+
+.password-strength.good {
+background: var(--info-color) !important;
+width: 75%;
+}
+
+.password-strength.strong {
+background: var(--success-color) !important;
+width: 100%;
+}
+
+/* Modal Styling */
+.modal-content {
+background: var(--bg-card) !important;
+border: 1px solid var(--border-color) !important;
+}
+
+.modal-body h4 {
+color: var(--text-primary) !important;
+}
+
+.modal-body p {
+color: var(--text-secondary) !important;
+}
+
+/* Page Header */
+.bg-primary {
+background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+}
+
+/* Loading Spinner */
+.spinner-border-sm {
+width: 1rem !important;
+height: 1rem !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Placeholder for a toast notification system (assuming your base.html provides this)
+    function showToast(message, type) {
+        console.log(`[Toast: ${type.toUpperCase()}] ${message}`);
+        alert(`Registration Status (${type}): ${message}`);
+    }
+
+    // Required fields for button activation
+    const REQUIRED_FIELDS = ['username', 'email', 'password1', 'password2', 'business_name', 'business_type'];
+
+    // **MODIFICATION:** Define a variable to hold the button's original label
+    let originalSubmitBtnText = '<i class="fas fa-building me-2"></i>Create Business Account';
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        // **MODIFICATION:** Capture the original text from the button on load
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            originalSubmitBtnText = submitBtn.innerHTML.trim(); 
+        }
+
+        setupEventListeners();
+        checkFormCompletion(); // Initial check to set the button state correctly on load
+    });
+
+    function setupEventListeners() {
+        const form = document.getElementById('businessRegisterForm');
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitRegistration();
+        });
+
+        // Password strength indicator
+        document.getElementById('password1').addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+            checkPasswordMatch();
+            checkFormCompletion();
+        });
+
+        // Password confirmation
+        document.getElementById('password2').addEventListener('input', function() {
+            checkPasswordMatch();
+            checkFormCompletion();
+        });
+
+        // Real-time validation and completion check for all required inputs
+        form.querySelectorAll('input[required], select[required]').forEach(input => {
+            input.addEventListener('input', checkFormCompletion);
+            input.addEventListener('change', checkFormCompletion); // For selects
+        });
+
+        // Terms checkbox
+        document.getElementById('terms').addEventListener('change', checkFormCompletion);
+
+        // Other validations (blur events trigger error display/removal)
+        document.getElementById('email').addEventListener('blur', validateEmail);
+        document.getElementById('username').addEventListener('blur', validateUsername);
+        document.getElementById('business_website').addEventListener('blur', validateWebsite);
+    }
+
+    /**
+     * Checks all required fields and updates the submit button state.
+     */
+    function checkFormCompletion() {
+        let allFieldsFilled = true;
+
+        // 1. Check required text/select fields for content
+        REQUIRED_FIELDS.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!field || !field.value.trim()) {
+                allFieldsFilled = false;
+            }
+        });
+
+        // 2. Check terms checkbox
+        const terms = document.getElementById('terms');
+        if (!terms || !terms.checked) {
+            allFieldsFilled = false;
+        }
+
+        // 3. Check for failed client-side validations (invalid class)
+        // If password2, email, or username has an 'is-invalid' class, disable the button.
+        const isPasswordMatch = !document.getElementById('password2').classList.contains('is-invalid');
+        const isEmailValid = !document.getElementById('email').classList.contains('is-invalid');
+        const isUsernameValid = !document.getElementById('username').classList.contains('is-invalid');
+
+        const canEnable = allFieldsFilled && terms.checked && isPasswordMatch && isEmailValid && isUsernameValid;
+
+        // Enable/Disable the submit button
+        document.getElementById('submitBtn').disabled = !canEnable;
+    }
+
+    function checkPasswordStrength(password) {
+        const strengthBar = document.createElement('div');
+        strengthBar.className = 'password-strength';
+        const existingBar = document.querySelector('.password-strength');
+        if (existingBar) existingBar.remove();
+        const passwordField = document.getElementById('password1');
+        passwordField.parentNode.appendChild(strengthBar);
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (/[a-z]/.test(password)) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        const strengthClasses = ['weak', 'fair', 'good', 'strong'];
+        strengthBar.className = `password-strength ${strengthClasses[Math.min(strength - 1, 3)]}`;
+    }
+
+    function checkPasswordMatch() {
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        const password2Field = document.getElementById('password2');
+        const feedback = password2Field.parentNode.querySelector('.invalid-feedback');
+        
+        if (password2 && password1 !== password2) {
+            password2Field.classList.add('is-invalid');
+            if (feedback) feedback.textContent = 'Passwords do not match.';
+        } else if (!password2 && document.getElementById('submitBtn').disabled === false) {
+             // If field is empty but we're trying to validate, show the 'required' message
+             password2Field.classList.add('is-invalid');
+             if (feedback) feedback.textContent = 'Please confirm your password.';
+        } else {
+            password2Field.classList.remove('is-invalid');
+            if (feedback) feedback.textContent = 'Passwords do not match.'; // Reset to default message
+        }
+    }
+
+    function validateEmail() {
+        const email = document.getElementById('email');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (email.value && !emailRegex.test(email.value)) {
+            email.classList.add('is-invalid');
+            return false;
+        } else {
+            email.classList.remove('is-invalid');
+            return true;
+        }
+    }
+
+    function validateUsername() {
+        const username = document.getElementById('username');
+        const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+        if (username.value && !usernameRegex.test(username.value)) {
+            username.classList.add('is-invalid');
+            return false;
+        } else {
+            username.classList.remove('is-invalid');
+            return true;
+        }
+    }
+
+    function validateWebsite() {
+        const website = document.getElementById('business_website');
+        if (website.value) {
+            const urlRegex = /^https?:\/\/.+\..+/;
+            if (!urlRegex.test(website.value)) {
+                website.classList.add('is-invalid');
+                return false;
+            } else {
+                website.classList.remove('is-invalid');
+                return true;
+            }
+        }
+        website.classList.remove('is-invalid');
+        return true;
+    }
+
+    async function submitRegistration() {
+        // Run all client-side validation checks
+        if (!validateForm()) {
+            // Ensure button is disabled if validation fails
+            checkFormCompletion();
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        
+        // Show loading state and disable
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+        submitBtn.disabled = true;
+
+        try {
+            const data = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password1: document.getElementById('password1').value,
+                password2: document.getElementById('password2').value,
+                first_name: document.getElementById('first_name').value,
+                last_name: document.getElementById('last_name').value,
+                phone_number: document.getElementById('phone_number').value,
+                profession: document.getElementById('profession').value,
+                address: document.getElementById('address').value,
+                business_name: document.getElementById('business_name').value,
+                business_type: document.getElementById('business_type').value,
+                business_description: document.getElementById('business_description').value,
+                business_location: document.getElementById('business_location').value,
+                business_phone: document.getElementById('business_phone').value,
+                business_website: document.getElementById('business_website').value,
+                established_date: document.getElementById('established_date').value
+            };
+
+            const response = await fetch('/auth/business-register/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Handle success/redirect
+                if (result.redirect_url) {
+                    window.location.href = result.redirect_url;
+                } else {
+                    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                    successModal.show();
+                    document.getElementById('successModal').addEventListener('hidden.bs.modal', function() {
+                        window.location.href = '/auth/business-dashboard/';
+                    });
+                }
+                return; // Prevent final block from resetting on success
+            } else {
+                showToast(result.message || 'Registration failed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error during registration:', error);
+            showToast('An error occurred during registration', 'danger');
+        } finally {
+            // **CRITICAL FIX:** Reset the button text and re-evaluate the disabled state
+            submitBtn.innerHTML = originalSubmitBtnText;
+            checkFormCompletion(); 
+        }
+    }
+
+    /**
+     * Forces all validations to run and display messages.
+     * @returns {boolean} True if all client-side checks pass.
+     */
+    function validateForm() {
+        let isValid = true;
+        
+        // 1. Check required fields for emptiness
+        REQUIRED_FIELDS.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // 2. Check terms checkbox
+        const terms = document.getElementById('terms');
+        if (!terms.checked) {
+            terms.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            terms.classList.remove('is-invalid');
+        }
+        
+        // 3. Run format validations (will apply 'is-invalid' class if fail)
+        if (!validateEmail() || !validateUsername() || !validateWebsite()) {
+            isValid = false;
+        }
+        
+        // 4. Check password match (will apply 'is-invalid' class if fail)
+        checkPasswordMatch();
+        if (document.getElementById('password2').classList.contains('is-invalid')) {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% block title %}User Profile - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- User Header Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row" id="user-header">
+            <div class="col-12 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- User Details Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4">
+                <!-- User Information Card -->
+                <div class="card border-0 shadow-sm mb-4 modern-card" id="user-info">
+                    <!-- User info will be loaded here -->
+                </div>
+
+                <!-- User Stats Card -->
+                <div class="card border-0 shadow-sm modern-card" id="user-stats">
+                    <!-- User stats will be loaded here -->
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <!-- User Feedbacks Section -->
+                <div class="card border-0 shadow-sm modern-card">
+                    <div class="card-header">
+                        <h3 class="mb-0 text-white">
+                            <i class="fas fa-comments me-2 text-primary"></i>
+                            Recent Reviews & Feedback
+                        </h3>
+                        <p class="text-muted mb-0 modern-subtitle">See what this user has shared about businesses</p>
+                    </div>
+                    <div class="card-body">
+                        <div id="feedbacks-container">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .modern-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color) !important;
+        border-radius: 20px !important;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modern-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        border: none !important;
+        padding: 1.5rem;
+    }
+
+    .modern-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .modern-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .user-avatar {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        border-radius: 50% !important;
+    }
+
+    .feedback-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .rating {
+        display: inline-flex;
+        gap: 2px;
+    }
+
+    .rating i {
+        font-size: 1rem;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-card);
+        border-radius: 15px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const userId = {{ user_id }};
+    let userData = null;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+        await loadUserProfile();
+        loadUserFeedbacks();
+    });
+
+    async function loadUserProfile() {
+        try {
+            const response = await fetch('/User/user/');
+            const users = await response.json();
+            userData = users.find(u => u.id === userId);
+
+            if (!userData) {
+                document.getElementById('user-header').innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            User not found.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            displayUserHeader();
+            displayUserInfo();
+            displayUserStats();
+        } catch (error) {
+            console.error('Error loading user profile:', error);
+        }
+    }
+
+    function displayUserHeader() {
+        document.getElementById('user-header').innerHTML = `
+            <div class="user-header">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center">
+                            <div class="user-avatar me-4">
+                                ${userData.profile_picture ? 
+                                    `<img src="${userData.profile_picture}" alt="${userData.username}" class="rounded-circle user-avatar">` :
+                                    `<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center user-avatar" style="font-size: 3rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>`
+                                }
+                            </div>
+                            <div>
+                                <h1 class="modern-title mb-3">${userData.username}</h1>
+                                ${userData.profession ? `<p class="text-muted fs-5 mb-2">${userData.profession}</p>` : ''}
+                                ${userData.is_verified ? `
+                                    <span class="badge bg-success fs-6 px-3 py-2" style="border-radius: 12px;">
+                                        <i class="fas fa-check-circle me-1"></i>Verified User
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="/browse-businesses/" class="btn btn-outline-secondary btn-lg" style="border-radius: 12px; padding: 12px 24px; font-weight: 600;">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Browse
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function displayUserInfo() {
+        document.getElementById('user-info').innerHTML = `
+            <div class="card-header">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-user me-2 text-primary"></i>
+                    Profile Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="info-item mb-3">
+                    <label class="fw-semibold text-muted">Username</label>
+                    <p class="mb-0 text-white">@${userData.username}</p>
+                </div>
+                
+                ${userData.email ? `
+                    <div class="info-item mb-3">
+                        <label class="fw-semibold text-muted">Email</label>
+                        <p class="mb-0 text-white">${userData.email}</p>
+                    </div>
+                ` : ''}
+                
+                ${userData.profession ? `
+                    <div class="info-item mb-3">
+                        <label class="fw-semibold text-muted">Profession</label>
+                        <p class="mb-0 text-white">${userData.profession}</p>
+                    </div>
+                ` : ''}
+                
+                ${userData.address ? `
+                    <div class="info-item mb-3">
+                        <label class="fw-semibold text-muted">Location</label>
+                        <p class="mb-0 text-white"><i class="fas fa-map-marker-alt me-2 text-primary"></i>${userData.address}</p>
+                    </div>
+                ` : ''}
+                
+                <div class="info-item mb-3">
+                    <label class="fw-semibold text-muted">Member Since</label>
+                    <p class="mb-0 text-white"><i class="fas fa-calendar me-2 text-primary"></i>${new Date(userData.date_joined).toLocaleDateString()}</p>
+                </div>
+                
+                ${userData.bio ? `
+                    <div class="info-item">
+                        <label class="fw-semibold text-muted">Bio</label>
+                        <p class="mb-0 text-white">${userData.bio}</p>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
+    function displayUserStats() {
+        document.getElementById('user-stats').innerHTML = `
+            <div class="card-header">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>
+                    Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="total-feedbacks">-</div>
+                            <div class="stat-label">Total Reviews</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="avg-rating">-</div>
+                            <div class="stat-label">Avg Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async function loadUserFeedbacks() {
+        try {
+            if (!userData) {
+                console.log('User data not loaded yet, waiting...');
+                setTimeout(loadUserFeedbacks, 100);
+                return;
+            }
+
+            // Fetch both feedbacks and businesses data
+            const [feedbacksResponse, businessesResponse] = await Promise.all([
+                fetch('/Feedback/feedback/'),
+                fetch('/Business/business/')
+            ]);
+            
+            const feedbacks = await feedbacksResponse.json();
+            const businesses = await businessesResponse.json();
+            
+            // Filter feedbacks for this user
+            const userFeedbacks = feedbacks.filter(feedback => 
+                feedback.user === userId
+            );
+
+            // Update stats
+            updateUserStats(userFeedbacks);
+            displayFeedbacks(userFeedbacks, businesses);
+        } catch (error) {
+            console.error('Error loading user feedbacks:', error);
+        }
+    }
+
+    function updateUserStats(feedbacks) {
+        const totalFeedbacks = feedbacks.length;
+        const avgRating = totalFeedbacks > 0 ? 
+            (feedbacks.reduce((sum, f) => sum + parseFloat(f.rating), 0) / totalFeedbacks).toFixed(1) : 0;
+
+        document.getElementById('total-feedbacks').textContent = totalFeedbacks;
+        document.getElementById('avg-rating').textContent = avgRating;
+    }
+
+    function displayFeedbacks(feedbacks, businesses) {
+        const container = document.getElementById('feedbacks-container');
+        container.innerHTML = '';
+
+        if (feedbacks.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-comment-slash fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No reviews yet</h5>
+                    <p class="text-muted">This user hasn't shared any feedback yet.</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Sort by creation date (newest first)
+        feedbacks.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+        feedbacks.forEach((feedback, index) => {
+            const feedbackCard = createFeedbackCard(feedback, index, businesses);
+            container.appendChild(feedbackCard);
+        });
+    }
+
+    function createFeedbackCard(feedback, index, businesses) {
+        const col = document.createElement('div');
+        col.className = 'mb-4';
+        col.setAttribute('data-aos', 'fade-up');
+        col.setAttribute('data-aos-delay', (index + 1) * 100);
+
+        const ratingStars = generateStars(feedback.rating);
+        const sentimentClass = feedback.sentiment === 'POS' ? 'success' : 
+                              feedback.sentiment === 'NEG' ? 'danger' : 'warning';
+        const sentimentIcon = feedback.sentiment === 'POS' ? 'fa-smile' : 
+                             feedback.sentiment === 'NEG' ? 'fa-frown' : 'fa-meh';
+        const sentimentText = feedback.sentiment === 'POS' ? 'Positive' : 
+                             feedback.sentiment === 'NEG' ? 'Negative' : 'Neutral';
+
+        // Find the business name
+        const business = businesses.find(b => b.id === feedback.business);
+        const businessName = business ? business.name : `Business #${feedback.business}`;
+
+        col.innerHTML = `
+            <div class="card border-0 shadow-sm feedback-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-start justify-content-between mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-2 text-white fw-bold fs-5">
+                                    <a href="/business-profile/${feedback.business}/" class="text-white text-decoration-none" style="cursor: pointer;">
+                                        ${businessName}
+                                    </a>
+                                </h6>
+                                <div class="rating small">${ratingStars}</div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-${sentimentClass} px-3 py-2" style="border-radius: 12px; font-weight: 600;">
+                                <i class="fas ${sentimentIcon} me-1"></i>${sentimentText}
+                            </span>
+                            <p class="text-muted small mb-0 mt-2 fw-semibold">${new Date(feedback.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</p>
+                        </div>
+                    </div>
+                    
+                    <p class="card-text text-white fs-5" style="line-height: 1.7; font-style: italic;">"${feedback.comment}"</p>
+                    
+                    ${feedback.rating ? `
+                        <div class="d-flex align-items-center justify-content-between mt-4 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div class="rating">${ratingStars}</div>
+                            <small class="text-muted fw-semibold">Rating: ${feedback.rating}/5</small>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+
+        return col;
+    }
+
+    function generateStars(rating) {
+        const fullStars = Math.floor(rating);
+        const hasHalfStar = rating % 1 !== 0;
+        let stars = '';
+
+        for (let i = 0; i < fullStars; i++) {
+            stars += '<i class="fas fa-star text-warning"></i>';
+        }
+
+        if (hasHalfStar) {
+            stars += '<i class="fas fa-star-half-alt text-warning"></i>';
+        }
+
+        const emptyStars = 5 - Math.ceil(rating);
+        for (let i = 0; i < emptyStars; i++) {
+            stars += '<i class="far fa-star text-warning"></i>';
+        }
+
+        return stars;
+    }
+</script>
+{% endblock %}

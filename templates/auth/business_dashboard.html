@@ -1,0 +1,1250 @@
+{% extends 'base.html' %}
+
+{% block title %}Business Dashboard - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3">Business Dashboard</h1>
+                <p class="lead mb-0">Manage your business and track customer feedback</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{% url 'business_feedbacks' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-comments me-2"></i>View All Feedbacks
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dashboard Content -->
+<section class="py-5">
+    <div class="container">
+        <!-- Business Info Card -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-lg border-0 modern-business-info-card">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h3 class="mb-2">{{ business.name }}</h3>
+                                <p class="text-muted mb-3">{{ business.description|default:"No description available" }}</p>
+                                <div class="d-flex gap-4">
+                                    <div>
+                                        <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                        <span>{{ business.location|default:"Location not specified" }}</span>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-tag text-primary me-2"></i>
+                                        <span>{{ business.get_business_type_display }}</span>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-calendar text-primary me-2"></i>
+                                        <span>Est. {{ business.established_date|date:"Y"|default:"N/A" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="business-rating">
+                                    <div class="rating-display mb-2">
+                                        <div class="rating" id="business-rating"></div>
+                                        <span class="rating-number ms-2">{{ average_rating }}/5</span>
+                                    </div>
+                                    <p class="text-muted mb-0">{{ total_feedbacks }} reviews</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-3 mb-5">
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card bg-primary text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_feedbacks|default:0 }}</h3>
+                        <p>Total Feedbacks</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card bg-success text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ positive_feedbacks|default:0 }}</h3>
+                        <p>Positive</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card bg-danger text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-thumbs-down"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ negative_feedbacks|default:0 }}</h3>
+                        <p>Negative</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="350">
+                <div class="stat-card bg-info text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ neutral_feedbacks|default:0 }}</h3>
+                        <p>Neutral</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-card bg-warning text-white">
+                    <div class="stat-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ spam_feedbacks|default:0 }}</h3>
+                        <p>Spam Blocked</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-3 mb-5">
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12" data-aos="fade-right">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>Feedback Trends (Current Month)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12" data-aos="fade-left">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>Sentiment Distribution
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Summary Section -->
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <div class="card shadow-lg border-0 modern-ai-card">
+                    <div class="card-header modern-ai-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-robot me-2 ai-icon"></i>AI-Powered Feedback Summary
+                        </h5>
+                        <div class="d-flex gap-2">
+                            {% if summary_updated_at %}
+                            <small class="text-light ai-timestamp">
+                                <i class="fas fa-clock me-1"></i>
+                                Updated: {{ summary_updated_at|date:"M d, Y H:i" }}
+                            </small>
+                            {% endif %}
+                            <button onclick="generateSummary()" class="btn btn-light btn-sm ai-generate-btn">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                {% if summary_needs_update %}Generate Summary{% else %}Update Summary{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="summaryContent">
+                            {% if ai_summary %}
+                                <div class="ai-summary-content">
+                                    {{ ai_summary|linebreaks }}
+                                </div>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        This AI analysis is based on non-offensive customer feedback from the past week and provides actionable business insights.
+                                    </small>
+                                </div>
+                                <div class="mt-3 text-center">
+                                    <button onclick="generateSummary()" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-sync-alt me-1"></i>Update Summary
+                                    </button>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5 ai-empty-state">
+                                    <div class="ai-robot-icon mb-4">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <h6 class="text-muted mb-3">No AI Summary Available</h6>
+                                    <p class="text-muted mb-4">Generate an AI-powered summary of your recent feedbacks to get actionable insights.</p>
+                                    <button onclick="generateSummary()" class="btn btn-primary ai-generate-main-btn">
+                                        <i class="fas fa-magic me-2"></i>Generate AI Summary
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Loading indicator -->
+                        <div id="summaryLoading" class="text-center py-5 ai-loading-state" style="display: none;">
+                            <div class="ai-loading-robot mb-4">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="ai-loading-spinner mb-3">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Generating summary...</span>
+                                </div>
+                            </div>
+                            <p class="text-muted mb-0">AI is analyzing your feedback...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Feedbacks -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comments me-2"></i>Recent Feedbacks
+                        </h5>
+                        <a href="{% url 'business_feedbacks' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-eye me-1"></i>View All
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_feedbacks %}
+                            <div class="feedbacks-list">
+                                {% for feedback in recent_feedbacks %}
+                                <div class="feedback-item border-bottom pb-3 mb-3">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-8">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="rating me-3" id="feedback-rating-{{ feedback.id }}"></div>
+                                                <span class="badge badge-{{ feedback.sentiment|lower }}">
+                                                    {{ feedback.get_sentiment_display }}
+                                                </span>
+                                            </div>
+                                            <p class="mb-2">"{{ feedback.comment }}"</p>
+                                            <div class="d-flex gap-3">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-user me-1"></i>User {{ feedback.user.username }}
+                                                </small>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>{{ feedback.created_at|date:"M d, Y" }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="feedback-actions">
+                                                {% if feedback.is_spam %}
+                                                    <span class="badge bg-danger">Spam</span>
+                                                {% else %}
+                                                    <span class="badge bg-success">Valid</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">No feedbacks yet</h5>
+                                <p class="text-muted">Customer feedbacks will appear here once they start reviewing your business</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    let trendsChart = null;
+    let sentimentChart = null;
+
+    // Initialize page (moved to bottom to avoid conflicts)
+
+    function createRatingStars() {
+        // Business rating
+        createRatingStarsForFeedback({{ average_rating }}, 'business-rating');
+        
+        // Feedback ratings
+        {% for feedback in recent_feedbacks %}
+        createRatingStarsForFeedback({{ feedback.rating }}, 'feedback-rating-{{ feedback.id }}');
+        {% endfor %}
+    }
+
+    function createRatingStarsForFeedback(rating, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        container.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('span');
+            star.className = `star ${i <= rating ? 'filled' : ''}`;
+            star.innerHTML = '<i class="fas fa-star"></i>';
+            container.appendChild(star);
+        }
+    }
+
+    function initializeCharts() {
+        try {
+            console.log('Initializing charts...');
+            
+            // Prepare monthly data
+            const monthlyData = {{ monthly_stats|safe }};
+            console.log('Monthly data for charts:', monthlyData);
+            
+            if (!monthlyData || monthlyData.length === 0) {
+                console.warn('No monthly data available for charts');
+                return;
+            }
+            
+            // Since we only have current month data, create a simple bar chart
+            const monthLabels = monthlyData.map(item => item.month);
+            const monthTotals = monthlyData.map(item => item.total);
+            const monthPositive = monthlyData.map(item => item.positive);
+            const monthNegative = monthlyData.map(item => item.negative);
+            const monthNeutral = monthlyData.map(item => item.neutral);
+            
+            console.log('Chart data:', {
+                labels: monthLabels,
+                totals: monthTotals,
+                positive: monthPositive,
+                negative: monthNegative,
+                neutral: monthNeutral
+            });
+        
+            // Trends Chart (Bar chart for current month)
+            const trendsCtx = document.getElementById('trendsChart');
+            if (!trendsCtx) {
+                console.error('trendsChart element not found');
+                return;
+            }
+            
+            trendsChart = new Chart(trendsCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: 'Positive',
+                    data: monthPositive,
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Negative',
+                    data: monthNegative,
+                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                    borderColor: 'rgba(239, 68, 68, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Neutral',
+                    data: monthNeutral,
+                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+            // Sentiment Chart
+            const sentimentData = [{{ positive_feedbacks }}, {{ negative_feedbacks }}, {{ neutral_feedbacks }}];
+            console.log('Sentiment data for chart:', sentimentData);
+            
+            const sentimentCtx = document.getElementById('sentimentChart');
+            if (!sentimentCtx) {
+                console.error('sentimentChart element not found');
+                return;
+            }
+            
+            sentimentChart = new Chart(sentimentCtx.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Positive', 'Negative', 'Neutral'],
+                datasets: [{
+                    data: sentimentData,
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(59, 130, 246, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(239, 68, 68, 1)',
+                        'rgba(59, 130, 246, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        console.log('Charts initialized successfully');
+        
+        } catch (error) {
+            console.error('Error initializing charts:', error);
+        }
+    }
+
+    // AI Summary Functions
+    function generateAISummary() {
+        console.log('generateAISummary function called');
+        
+        const summaryContent = document.getElementById('summaryContent');
+        const summaryLoading = document.getElementById('summaryLoading');
+        
+        if (!summaryContent || !summaryLoading) {
+            console.error('Required elements not found:', { summaryContent, summaryLoading });
+            return;
+        }
+        
+        // Get all possible buttons
+        const generateBtn = document.getElementById('generateSummaryBtn');
+        const updateBtn = document.getElementById('updateSummaryBtn');
+        const mainBtn = document.getElementById('generateSummaryMainBtn');
+        
+        console.log('Found buttons:', { generateBtn, updateBtn, mainBtn });
+        
+        // Show loading state
+        summaryContent.style.display = 'none';
+        summaryLoading.style.display = 'block';
+        
+        // Disable all buttons and show loading state
+        [generateBtn, updateBtn, mainBtn].forEach(btn => {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Generating...';
+            }
+        });
+        
+        // Get CSRF token
+        const csrfToken = getCookie('csrftoken');
+        console.log('CSRF Token:', csrfToken);
+        
+        // Make API call
+        console.log('Making API call to /auth/generate-ai-summary/');
+        fetch('/auth/generate-ai-summary/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => {
+            console.log('API Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('API Response data:', data);
+            if (data.success) {
+                // Update the summary content with better formatting
+                const formattedSummary = data.summary
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold formatting
+                    .replace(/\n/g, '<br>')  // Line breaks
+                    .replace(/•/g, '&bull;');  // Bullet points
+                
+                // Add visual indicator for fallback summaries
+                const summaryIcon = data.is_fallback ? 
+                    '<i class="fas fa-exclamation-triangle text-warning me-1"></i>' : 
+                    '<i class="fas fa-robot text-primary me-1"></i>';
+                
+                const summaryType = data.is_fallback ? 'Basic Summary' : 'AI Analysis';
+                
+                summaryContent.innerHTML = `
+                    <div class="ai-summary-content">
+                        ${formattedSummary}
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            ${summaryIcon}
+                            This ${summaryType.toLowerCase()} is based on non-offensive customer feedback from the past week${data.is_fallback ? '. AI analysis temporarily unavailable.' : ' and provides actionable business insights.'}
+                        </small>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <button id="updateSummaryBtn" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-sync-alt me-1"></i>Update Summary
+                        </button>
+                    </div>
+                `;
+                
+                // Re-attach event listener to the new button
+                attachSummaryButtonListener();
+                
+                // Show success message with appropriate type
+                const messageType = data.is_fallback ? 'warning' : 'success';
+                const message = data.is_fallback ? 
+                    'Basic summary generated (AI service temporarily unavailable)' : 
+                    'AI summary generated successfully!';
+                showToast(message, messageType);
+            } else {
+                throw new Error(data.message || 'Failed to generate summary');
+            }
+        })
+        .catch(error => {
+            console.error('Error generating AI summary:', error);
+            showToast('Error generating AI summary: ' + error.message, 'danger');
+        })
+        .finally(() => {
+            // Hide loading state
+            summaryLoading.style.display = 'none';
+            summaryContent.style.display = 'block';
+            
+            // Re-enable all buttons
+            [generateBtn, updateBtn, mainBtn].forEach(btn => {
+                if (btn) {
+                    btn.disabled = false;
+                    if (btn.id === 'generateSummaryBtn') {
+                        btn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Update Summary';
+                    } else if (btn.id === 'generateSummaryMainBtn') {
+                        btn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate AI Summary';
+                    }
+                }
+            });
+        });
+    }
+    
+    // Function to re-attach event listeners to all summary buttons
+    function attachSummaryButtonListener() {
+        const buttonIds = ['generateSummaryBtn', 'updateSummaryBtn', 'generateSummaryMainBtn'];
+        
+        buttonIds.forEach(buttonId => {
+            const btn = document.getElementById(buttonId);
+            if (btn) {
+                // Remove any existing event listeners to prevent duplicates
+                btn.removeEventListener('click', generateAISummary);
+                btn.addEventListener('click', generateAISummary);
+                console.log(`Summary button ${buttonId} event listener attached`);
+                
+                // Test if button is clickable
+                console.log(`Button ${buttonId} disabled state:`, btn.disabled);
+            }
+        });
+    }
+    
+    // Test function to verify button functionality
+    function testSummaryButton() {
+        const buttonIds = ['generateSummaryBtn', 'updateSummaryBtn', 'generateSummaryMainBtn'];
+        
+        buttonIds.forEach(buttonId => {
+            const btn = document.getElementById(buttonId);
+            if (btn) {
+                console.log(`Button ${buttonId} found:`, btn);
+                console.log(`Button ${buttonId} disabled:`, btn.disabled);
+                console.log(`Button ${buttonId} event listeners:`, btn.addEventListener ? 'Available' : 'Not available');
+            } else {
+                console.log(`Button ${buttonId} not found!`);
+            }
+        });
+    }
+    
+    // Make functions globally available for testing
+    window.testSummaryButton = testSummaryButton;
+    window.attachSummaryButtonListener = attachSummaryButtonListener;
+    window.generateAISummary = generateAISummary;
+    
+    // Test function to manually trigger summary generation
+    window.testSummaryGeneration = function() {
+        console.log('Testing summary generation...');
+        generateAISummary();
+    };
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Toast notification function
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        toast.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 5000);
+    }
+
+    // Simple summary generation function
+    function generateSummary() {
+        console.log('Generate summary button clicked!');
+        
+        // Show loading state
+        const summaryContent = document.getElementById('summaryContent');
+        const summaryLoading = document.getElementById('summaryLoading');
+        
+        if (summaryContent) summaryContent.style.display = 'none';
+        if (summaryLoading) summaryLoading.style.display = 'block';
+        
+        // Make API call
+        fetch('/auth/generate-ai-summary/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('API Response:', data);
+            if (data.success) {
+                // Reload the page to show the new summary
+                window.location.reload();
+            } else {
+                console.error('Error:', data.message);
+                // Show error in console instead of alert
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Show error in console instead of alert
+        })
+        .finally(() => {
+            // Hide loading state
+            if (summaryLoading) summaryLoading.style.display = 'none';
+            if (summaryContent) summaryContent.style.display = 'block';
+        });
+    }
+    
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Simple initialization
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded - buttons should work now');
+        createRatingStars();
+        initializeCharts();
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Modern Analytics Dashboard Styles */
+    .stat-card {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: none;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+    }
+
+    .stat-card.bg-success {
+        background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+    }
+
+    .stat-card.bg-success:hover {
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+    }
+
+    .stat-card.bg-danger {
+        background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.2);
+    }
+
+    .stat-card.bg-danger:hover {
+        box-shadow: 0 20px 40px rgba(239, 68, 68, 0.3);
+    }
+
+    .stat-card.bg-warning {
+        background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.2);
+    }
+
+    .stat-card.bg-warning:hover {
+        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.3);
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 0.8rem;
+        opacity: 0.9;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1);
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+    }
+
+    .stat-content h3 {
+        font-size: 2.4rem;
+        font-weight: 800;
+        margin-bottom: 0.4rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-content h3 {
+        transform: scale(1.05);
+    }
+
+    .stat-content p {
+        font-size: 1.1rem;
+        font-weight: 600;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-content p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0;
+    }
+
+    .business-rating {
+        text-align: center;
+    }
+
+    .rating-display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .rating {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .rating i {
+        color: #ffc107;
+        font-size: 1.2rem;
+    }
+
+    .rating-number {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Modern Chart Cards */
+    .card {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+        border-radius: 20px !important;
+        overflow: hidden !important;
+        transition: all 0.3s ease !important;
+    }
+
+    /* Chart cards should be large */
+    .card:has(#trendsChart), .card:has(#sentimentChart) {
+        min-height: 500px !important;
+    }
+
+    .card:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%) !important;
+        border-bottom: none !important;
+        padding: 1.5rem !important;
+        position: relative !important;
+    }
+
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .card-header h5 {
+        color: white !important;
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        margin: 0 !important;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .card-header i {
+        color: rgba(255, 255, 255, 0.9) !important;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2)) !important;
+    }
+
+    .card-body {
+        padding: 2rem !important;
+        background: var(--bg-card) !important;
+    }
+
+    /* Chart card bodies should be large */
+    .card:has(#trendsChart) .card-body, .card:has(#sentimentChart) .card-body {
+        min-height: 400px !important;
+    }
+
+    /* Make charts larger and more visible */
+    #trendsChart, #sentimentChart {
+        height: 350px !important;
+        width: 100% !important;
+    }
+
+    /* Ensure chart cards stay in same row */
+    .row:has(#trendsChart) {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+    }
+
+    @media (min-width: 768px) {
+        .row:has(#trendsChart) .col-md-6 {
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+        }
+    }
+
+    /* Modern Business Info Card */
+    .modern-business-info-card {
+        background: linear-gradient(135deg, var(--bg-card) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(10px) !important;
+        border-radius: 20px !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    .modern-business-info-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    }
+
+    .modern-business-info-card h3 {
+        color: var(--text-primary) !important;
+        font-weight: 700 !important;
+        font-size: 2rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .modern-business-info-card .text-muted {
+        color: var(--text-muted) !important;
+        font-size: 1.1rem !important;
+        line-height: 1.6 !important;
+    }
+
+    .modern-business-info-card .d-flex i {
+        color: var(--primary-color) !important;
+        filter: drop-shadow(0 2px 4px rgba(99, 102, 241, 0.3)) !important;
+    }
+
+    /* Modern AI Card Styling */
+    .modern-ai-card {
+        background: linear-gradient(135deg, var(--bg-card) 0%, rgba(99, 102, 241, 0.05) 100%) !important;
+        border: 1px solid rgba(99, 102, 241, 0.2) !important;
+        backdrop-filter: blur(10px) !important;
+        border-radius: 20px !important;
+        position: relative !important;
+        overflow: hidden !important;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15) !important;
+    }
+
+    .modern-ai-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+        animation: aiGradient 3s ease-in-out infinite;
+    }
+
+    @keyframes aiGradient {
+        0%, 100% { background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7); }
+        50% { background: linear-gradient(135deg, #8b5cf6, #a855f7, #c084fc); }
+    }
+
+    .modern-ai-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%) !important;
+        border-bottom: none !important;
+        padding: 1.5rem !important;
+        position: relative !important;
+    }
+
+    .modern-ai-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .modern-ai-header h5 {
+        color: white !important;
+        font-weight: 700 !important;
+        font-size: 1.3rem !important;
+        margin: 0 !important;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .ai-icon {
+        color: #fbbf24 !important;
+        filter: drop-shadow(0 2px 4px rgba(251, 191, 36, 0.5)) !important;
+        animation: aiPulse 2s ease-in-out infinite !important;
+    }
+
+    @keyframes aiPulse {
+        0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(251, 191, 36, 0.5)); }
+        50% { transform: scale(1.1); filter: drop-shadow(0 4px 8px rgba(251, 191, 36, 0.7)); }
+    }
+
+    .ai-timestamp {
+        background: rgba(255, 255, 255, 0.1) !important;
+        padding: 0.3rem 0.8rem !important;
+        border-radius: 15px !important;
+        backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .ai-generate-btn {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #6366f1 !important;
+        font-weight: 600 !important;
+        border-radius: 12px !important;
+        transition: all 0.3s ease !important;
+        backdrop-filter: blur(10px) !important;
+    }
+
+    .ai-generate-btn:hover {
+        background: white !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3) !important;
+    }
+
+    .ai-summary-content {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%) !important;
+        border: 1px solid rgba(99, 102, 241, 0.1) !important;
+        border-radius: 15px !important;
+        padding: 1.5rem !important;
+        margin-bottom: 1rem !important;
+        position: relative !important;
+    }
+
+    .ai-summary-content::before {
+        content: 'AI';
+        position: absolute;
+        top: -10px;
+        right: 15px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 0.3rem 0.6rem;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    /* AI Empty State */
+    .ai-empty-state {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%) !important;
+        border: 2px dashed rgba(99, 102, 241, 0.3) !important;
+        border-radius: 20px !important;
+        margin: 1rem 0 !important;
+    }
+
+    .ai-robot-icon {
+        position: relative;
+        display: inline-block;
+    }
+
+    .ai-robot-icon i {
+        font-size: 4rem !important;
+        color: #6366f1 !important;
+        filter: drop-shadow(0 4px 8px rgba(99, 102, 241, 0.3)) !important;
+        animation: aiFloat 3s ease-in-out infinite !important;
+    }
+
+    @keyframes aiFloat {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        25% { transform: translateY(-10px) rotate(2deg); }
+        50% { transform: translateY(-5px) rotate(0deg); }
+        75% { transform: translateY(-15px) rotate(-2deg); }
+    }
+
+    .ai-generate-main-btn {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+        border: none !important;
+        color: white !important;
+        font-weight: 600 !important;
+        padding: 0.8rem 2rem !important;
+        border-radius: 15px !important;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3) !important;
+    }
+
+    .ai-generate-main-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4) !important;
+        background: linear-gradient(135deg, #5b21b6, #7c3aed) !important;
+    }
+
+    /* AI Loading State */
+    .ai-loading-state {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%) !important;
+        border: 1px solid rgba(99, 102, 241, 0.2) !important;
+        border-radius: 20px !important;
+        margin: 1rem 0 !important;
+    }
+
+    .ai-loading-robot i {
+        font-size: 3rem !important;
+        color: #6366f1 !important;
+        filter: drop-shadow(0 4px 8px rgba(99, 102, 241, 0.3)) !important;
+        animation: aiLoadingPulse 1.5s ease-in-out infinite !important;
+    }
+
+    @keyframes aiLoadingPulse {
+        0%, 100% { transform: scale(1); opacity: 0.7; }
+        50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .ai-loading-spinner .spinner-border {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        border-width: 0.3rem !important;
+        border-color: #6366f1 !important;
+        border-right-color: transparent !important;
+    }
+
+    /* Feedback cards */
+    .feedback-item {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 0.75rem !important;
+        padding: 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .feedback-item .rating {
+        margin-bottom: 0.5rem;
+    }
+
+    .sentiment-badge {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .sentiment-positive {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+    }
+
+    .sentiment-negative {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: var(--danger-color);
+    }
+
+    .sentiment-neutral {
+        background-color: rgba(107, 114, 128, 0.1);
+        color: var(--text-muted);
+    }
+
+    /* AI Summary Styles */
+    .ai-summary-content {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    .ai-summary-content h4,
+    .ai-summary-content h5,
+    .ai-summary-content h6 {
+        color: var(--primary-color);
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+    }
+
+    .ai-summary-content ul {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .ai-summary-content li {
+        margin-bottom: 0.5rem;
+    }
+
+    .ai-summary-content strong {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .ai-summary-content p {
+        margin-bottom: 1rem;
+    }
+
+    .ai-summary-content ul {
+        margin-bottom: 1.5rem;
+    }
+
+    .ai-summary-content li {
+        margin-bottom: 0.75rem;
+        position: relative;
+        padding-left: 0.5rem;
+    }
+
+    .bg-gradient {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #6366f1 100%);
+    }
+
+    /* Enhanced summary formatting */
+    .ai-summary-content {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .ai-summary-content h4,
+    .ai-summary-content h5,
+    .ai-summary-content h6 {
+        border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Ensure all stat cards stay in same row on larger screens */
+    @media (min-width: 992px) {
+        .stat-card {
+            min-height: 200px;
+        }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .stat-content h3 {
+            font-size: 2rem;
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}

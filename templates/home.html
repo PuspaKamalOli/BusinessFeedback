@@ -1,0 +1,1013 @@
+{% extends 'base.html' %}
+
+{% block title %}BusinessFeedback - AI-Powered Business Feedback Platform{% endblock %}
+
+{% block content %}
+<style>
+    /* ===== PROFESSIONAL UI/UX STYLES ===== */
+    :root {
+        /* Professional Color Palette - Light Mode */
+        --primary-color: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #a5b4fc;
+        --secondary-color: #f59e0b;
+        --accent-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+
+        /* Light Mode Colors */
+        --bg-primary: #ffffff;
+        --bg-secondary: #f8fafc;
+        --bg-tertiary: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-hover: #f1f5f9;
+
+        /* Light Mode Text */
+        --text-primary: #1a1a1a;
+        --text-secondary: #2d2d2d;
+        --text-muted: #6c757d;
+        --text-inverse: #ffffff;
+
+        /* Light Mode Borders */
+        --border-color: #e2e8f0;
+        --border-hover: #cbd5e1;
+
+        /* Professional Shadows */
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+        /* Professional Typography */
+        --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Dark Mode Colors */
+    [data-bs-theme="dark"] {
+        --primary-color: #818cf8;
+        --primary-dark: #6366f1;
+        --primary-light: #a5b4fc;
+        --secondary-color: #fbbf24;
+        --accent-color: #34d399;
+        --danger-color: #f87171;
+        --warning-color: #fbbf24;
+        --info-color: #60a5fa;
+
+        /* Dark Mode Backgrounds */
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --bg-tertiary: #334155;
+        --bg-card: #1e293b;
+        --bg-hover: #334155;
+
+        /* Dark Mode Text */
+        --text-primary: #ffffff;
+        --text-secondary: #e2e8f0;
+        --text-muted: #94a3b8;
+        --text-inverse: #0f172a;
+
+        /* Dark Mode Borders */
+        --border-color: #334155;
+        --border-hover: #475569;
+
+        /* Dark Mode Shadows */
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+    }
+
+    /* ===== PROFESSIONAL HERO SECTION ===== */
+    .professional-hero {
+        background: linear-gradient(135deg, rgb(15, 23, 42) 0%, #1e293b 50%, #334155 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        color: var(--text-inverse);
+        padding: 2rem 0;
+    }
+
+    .professional-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+            radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        animation: heroFloat 20s ease-in-out infinite;
+    }
+
+    @keyframes heroFloat {
+
+        0%,
+        100% {
+            transform: translateX(0) translateY(0) rotate(0deg);
+        }
+
+        33% {
+            transform: translateX(30px) translateY(-30px) rotate(1deg);
+        }
+
+        66% {
+            transform: translateX(-20px) translateY(20px) rotate(-1deg);
+        }
+    }
+
+    .professional-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .professional-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 6rem;
+        min-height: 80vh;
+    }
+
+    /* ===== PROFESSIONAL TYPOGRAPHY ===== */
+    .professional-title {
+        font-family: var(--font-display);
+        font-size: clamp(3rem, 8vw, 5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 2rem;
+        color: var(--text-inverse);
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .professional-gradient-text {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        position: relative;
+        animation: gradientShift 4s ease-in-out infinite;
+    }
+
+    @keyframes gradientShift {
+
+        0%,
+        100% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+    }
+
+    .professional-subtitle {
+        font-size: 1.4rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 3rem;
+        font-weight: 400;
+        animation: fadeInUp 1s ease-out 0.3s both;
+    }
+
+    /* ===== PROFESSIONAL BUTTONS ===== */
+    .professional-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin-right: 1.5rem;
+        margin-bottom: 1rem;
+        border: none;
+        cursor: pointer;
+        animation: fadeInUp 1s ease-out 0.5s both;
+    }
+
+    .professional-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .professional-button:hover::before {
+        left: 100%;
+    }
+
+    .professional-button-primary {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .professional-button-primary:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: var(--shadow-xl);
+        color: white;
+    }
+
+    .professional-button-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    .professional-button-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-3px) scale(1.05);
+        color: white;
+    }
+
+    /* ===== PROFESSIONAL STATS CARDS ===== */
+    .professional-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        animation: fadeInUp 1s ease-out 0.7s both;
+    }
+
+    .professional-stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .professional-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .professional-stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .professional-stat-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        box-shadow: var(--shadow-xl);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .professional-stat-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        color: white;
+        position: relative;
+        animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes iconFloat {
+
+        0%,
+        100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-10px) rotate(5deg);
+        }
+    }
+
+    .professional-stat-value {
+        font-size: 3rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 0.5rem;
+        font-family: var(--font-display);
+        animation: countUp 2s ease-out;
+    }
+
+    @keyframes countUp {
+        from {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .professional-stat-label {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        font-weight: 500;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* ===== PROFESSIONAL FEATURES SECTION ===== */
+    .professional-features {
+        padding: 8rem 0;
+        background: var(--bg-secondary);
+        position: relative;
+    }
+
+    .professional-section-title {
+        font-family: var(--font-display);
+        font-size: 3.5rem;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .professional-section-subtitle {
+        font-size: 1.3rem;
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 4rem;
+        animation: fadeInUp 1s ease-out 0.2s both;
+    }
+
+    .professional-features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+        margin-bottom: 4rem;
+    }
+
+    .professional-feature-card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 3rem 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+    }
+
+    .professional-feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .professional-feature-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .professional-feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .professional-feature-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        font-size: 2.5rem;
+        color: white;
+        animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    .professional-feature-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+        font-family: var(--font-display);
+    }
+
+    .professional-feature-description {
+        color: var(--text-muted);
+        line-height: 1.6;
+        font-size: 1.1rem;
+    }
+
+    /* ===== PROFESSIONAL BUSINESS CARDS (3 PER ROW) ===== */
+    .professional-businesses {
+        padding: 6rem 0;
+        background: var(--bg-primary);
+    }
+
+    .professional-business-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+
+    .professional-business-card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .professional-business-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--accent-color), #10b981);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .professional-business-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .professional-business-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .professional-business-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: white;
+    }
+
+    .professional-business-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-family: var(--font-display);
+    }
+
+    .professional-business-description {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .professional-business-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .professional-rating-badge {
+        background: linear-gradient(135deg, var(--warning-color), #f59e0b);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .professional-business-location {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
+    @media (max-width: 1200px) {
+        .professional-grid {
+            gap: 4rem;
+        }
+
+        .professional-stats {
+            gap: 1.5rem;
+        }
+
+        .professional-business-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .professional-grid {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            text-align: center;
+        }
+
+        .professional-stats {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .professional-features-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .professional-business-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .professional-title {
+            font-size: 2.5rem;
+        }
+
+        .professional-section-title {
+            font-size: 2.5rem;
+        }
+    }
+
+    /* ===== SCROLL ANIMATIONS ===== */
+    .scroll-animate {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .scroll-animate.animate {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ===== LOADING STATES ===== */
+    .loading-shimmer {
+        background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: -200% 0;
+        }
+
+        100% {
+            background-position: 200% 0;
+        }
+    }
+</style>
+
+<!-- ===== PROFESSIONAL HERO SECTION ===== -->
+<section class="professional-hero">
+    <div class="professional-container">
+        <div class="professional-grid">
+            <!-- Hero Content -->
+            <div class="scroll-animate">
+                <h1 class="professional-title"
+                    style="color: #ffffff !important; text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);">
+                    Connect Businesses & Customers with
+                    <span>AI-Powered Feedback</span>
+                </h1>
+
+                <p class="professional-subtitle"
+                    style="color: #e2e8f0 !important; font-size: 1.2rem; line-height: 1.6;">
+                    Transform customer experiences through intelligent feedback analysis.
+                    Our platform uses advanced AI to translate, analyze, and rank feedback
+                    in real-time, helping businesses grow and customers be heard.
+                </p>
+
+                <div>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'add_feedback' %}" class="professional-button professional-button-primary">
+                        <i class="fas fa-plus"></i>
+                        Share Feedback
+                    </a>
+                    <a href="{% url 'businesses' %}" class="professional-button professional-button-secondary">
+                        <i class="fas fa-search"></i>
+                        Explore Businesses
+                    </a>
+                    {% else %}
+                    <a href="{% url 'user_login' %}" class="professional-button professional-button-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login to Share Feedback
+                    </a>
+                    <a href="{% url 'user_register' %}" class="professional-button professional-button-secondary">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hero Stats -->
+            <div class="scroll-animate">
+                <div class="professional-stats">
+                    <div class="professional-stat-card">
+                        <div class="professional-stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 class="professional-stat-value" id="business-count"
+                            style="color: #ffffff !important; font-size: 2.5rem; font-weight: 700;">0</h3>
+                        <p class="professional-stat-label"
+                            style="color: #e2e8f0 !important; font-size: 1.1rem; font-weight: 500;">Businesses</p>
+                    </div>
+
+                    <div class="professional-stat-card">
+                        <div class="professional-stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="professional-stat-value" id="user-count"
+                            style="color: #ffffff !important; font-size: 2.5rem; font-weight: 700;">0</h3>
+                        <p class="professional-stat-label"
+                            style="color: #e2e8f0 !important; font-size: 1.1rem; font-weight: 500;">Users</p>
+                    </div>
+
+                    <div class="professional-stat-card">
+                        <div class="professional-stat-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3 class="professional-stat-value" id="feedback-count"
+                            style="color: #ffffff !important; font-size: 2.5rem; font-weight: 700;">0</h3>
+                        <p class="professional-stat-label"
+                            style="color: #e2e8f0 !important; font-size: 1.1rem; font-weight: 500;">Feedbacks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROFESSIONAL FEATURES SECTION ===== -->
+<section class="professional-features">
+    <div class="container">
+        <h2 class="professional-section-title scroll-animate"
+            style="color: #ffffff !important; font-size: 2.5rem; font-weight: 700; text-align: center; margin-bottom: 1rem;">
+            Powerful AI Features</h2>
+        <p class="professional-section-subtitle scroll-animate"
+            style="color: #e2e8f0 !important; font-size: 1.2rem; text-align: center; margin-bottom: 3rem;">Our platform
+            leverages cutting-edge AI technology to provide comprehensive feedback analysis</p>
+
+        <div class="professional-features-grid">
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-language"></i>
+                </div>
+                <h3 class="professional-feature-title"
+                    style="color: #ffffff !important; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+                    Multilingual Support</h3>
+                <p class="professional-feature-description"
+                    style="color: #cbd5e1 !important; font-size: 1rem; line-height: 1.6;">Automatic translation from
+                    Nepali to English using advanced NLLB-200 model with 99% accuracy</p>
+            </div>
+
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="professional-feature-title"
+                    style="color: #ffffff !important; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+                    Sentiment Analysis</h3>
+                <p class="professional-feature-description"
+                    style="color: #cbd5e1 !important; font-size: 1rem; line-height: 1.6;">Intelligent classification of
+                    feedback as Positive, Negative, or Neutral using advanced NLP algorithms</p>
+            </div>
+
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="professional-feature-title"
+                    style="color: #ffffff !important; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">Spam
+                    Detection</h3>
+                <p class="professional-feature-description"
+                    style="color: #cbd5e1 !important; font-size: 1rem; line-height: 1.6;">Advanced profanity and spam
+                    filtering to maintain quality standards and authentic reviews</p>
+            </div>
+
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="professional-feature-title">Smart Rankings</h3>
+                <p class="professional-feature-description">Bayesian algorithm for fair and accurate business rankings
+                    based on multiple factors</p>
+            </div>
+
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3 class="professional-feature-title">Analytics Dashboard</h3>
+                <p class="professional-feature-description">Comprehensive insights and trends for business improvement
+                    with real-time data visualization</p>
+            </div>
+
+            <div class="professional-feature-card scroll-animate">
+                <div class="professional-feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="professional-feature-title">Mobile Responsive</h3>
+                <p class="professional-feature-description">Fully responsive design that works perfectly on all devices
+                    with touch-optimized interactions</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROFESSIONAL BUSINESSES SECTION (3 PER ROW) ===== -->
+<section class="professional-businesses">
+    <div class="container">
+        <h2 class="professional-section-title scroll-animate">Top Rated Businesses</h2>
+        <p class="professional-section-subtitle scroll-animate">Discover the highest-rated businesses in your area</p>
+
+        <div class="professional-business-grid" id="top-businesses">
+            <!-- Businesses will be loaded here -->
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROFESSIONAL JAVASCRIPT ===== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize scroll animations
+        initScrollAnimations();
+
+        // Load statistics with smooth counting animation
+        loadStatistics();
+
+        // Load top businesses
+        loadTopBusinesses();
+
+        // Add interactive effects
+        addInteractiveEffects();
+    });
+
+    // Scroll Animation Observer
+    function initScrollAnimations() {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-animate').forEach(el => {
+            observer.observe(el);
+        });
+    }
+
+    // Load Statistics with Animation
+    function loadStatistics() {
+        const endpoints = [
+            { id: 'business-count', url: '/Business/business/', fallback: 24 },
+            { id: 'user-count', url: '/User/user/', fallback: 27 },
+            { id: 'feedback-count', url: '/Feedback/feedback/', fallback: 48 }
+        ];
+
+        endpoints.forEach(({ id, url, fallback }) => {
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const count = Array.isArray(data) ? data.length : (data.count || 0);
+                    animateCounter(id, count);
+                })
+                .catch(() => {
+                    animateCounter(id, fallback);
+                });
+        });
+    }
+
+    // Animate Counter
+    function animateCounter(elementId, targetValue) {
+        const element = document.getElementById(elementId);
+        const duration = 2000;
+        const startTime = performance.now();
+
+        function updateCounter(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing function for smooth animation
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentValue = Math.floor(easeOutQuart * targetValue);
+
+            element.textContent = currentValue;
+
+            if (progress < 1) {
+                requestAnimationFrame(updateCounter);
+            } else {
+                element.textContent = targetValue;
+            }
+        }
+
+        requestAnimationFrame(updateCounter);
+    }
+
+    // Load Top Businesses (3 per row)
+    function loadTopBusinesses() {
+        fetch('/Business/business/rankings/?limit=6')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('top-businesses');
+                let businesses = [];
+
+                if (data.rankings && Array.isArray(data.rankings)) {
+                    businesses = data.rankings;
+                } else if (data.results && Array.isArray(data.results)) {
+                    businesses = data.results;
+                } else if (Array.isArray(data)) {
+                    businesses = data;
+                }
+
+                if (businesses.length > 0) {
+                    container.innerHTML = businesses.map((business, index) => `
+                    <div class="professional-business-card scroll-animate" style="animation-delay: ${index * 0.1}s">
+                        <div class="professional-business-badge">${business.business_type || 'BUSINESS'}</div>
+                        <h3 class="professional-business-name">${business.name || 'Business Name'}</h3>
+                        <p class="professional-business-description">${business.description || 'No description available'}</p>
+                        <div class="professional-business-rating">
+                            <span class="professional-rating-badge">${business.bayesian_score ? business.bayesian_score.toFixed(1) : 'N/A'}</span>
+                            <span class="professional-business-location">${business.location || 'Location'}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                    // Re-observe new elements
+                    setTimeout(() => {
+                        document.querySelectorAll('.professional-business-card.scroll-animate').forEach(el => {
+                            const observer = new IntersectionObserver((entries) => {
+                                entries.forEach(entry => {
+                                    if (entry.isIntersecting) {
+                                        entry.target.classList.add('animate');
+                                    }
+                                });
+                            }, { threshold: 0.1 });
+                            observer.observe(el);
+                        });
+                    }, 100);
+                } else {
+                    container.innerHTML = '<p class="text-muted text-center">No businesses found.</p>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('top-businesses').innerHTML = '<p class="text-muted text-center">Loading businesses...</p>';
+            });
+    }
+
+    // Add Interactive Effects
+    function addInteractiveEffects() {
+        // Parallax effect for hero background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.professional-hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Mouse move effect for hero cards
+        document.querySelectorAll('.professional-stat-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    }
+
+    // Add loading states
+    function showLoadingState(elementId) {
+        const element = document.getElementById(elementId);
+        element.classList.add('loading-shimmer');
+    }
+
+    function hideLoadingState(elementId) {
+        const element = document.getElementById(elementId);
+        element.classList.remove('loading-shimmer');
+    }
+
+</script>
+{% endblock %}

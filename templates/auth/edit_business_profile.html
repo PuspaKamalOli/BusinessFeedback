@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Business Profile - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3">Edit Business Profile</h1>
+                <p class="lead mb-0">Update your business information</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{% url 'business_dashboard' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="fas fa-building me-2"></i>Update Business Profile
+                        </h3>
+                        <p class="mb-0 mt-2">Keep your business information up to date</p>
+                    </div>
+                    <div class="card-body p-5">
+                        <form id="editBusinessForm" novalidate>
+                            <!-- Business Information -->
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-building me-2"></i>Business Information
+                                    </h5>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-store me-2"></i>Business Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="name" 
+                                           value="{{ business.name }}" placeholder="Your business name" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-align-left me-2"></i>Description <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="description" rows="5" 
+                                              placeholder="Describe your business..." required>{{ business.description }}</textarea>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Location <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="location" 
+                                           value="{{ business.location }}" placeholder="Business location" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase me-2"></i>Business Type <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-control form-control-lg" id="business_type" required>
+                                        <option value="">Select business type</option>
+                                        <option value="TECH" {% if business.business_type == 'TECH' %}selected{% endif %}>Technology</option>
+                                        <option value="FOOD" {% if business.business_type == 'FOOD' %}selected{% endif %}>Food & Beverage</option>
+                                        <option value="HEALTH" {% if business.business_type == 'HEALTH' %}selected{% endif %}>Healthcare</option>
+                                        <option value="EDU" {% if business.business_type == 'EDU' %}selected{% endif %}>Education</option>
+                                        <option value="FIN" {% if business.business_type == 'FIN' %}selected{% endif %}>Finance</option>
+                                        <option value="RETAIL" {% if business.business_type == 'RETAIL' %}selected{% endif %}>Retail</option>
+                                        <option value="CONS" {% if business.business_type == 'CONS' %}selected{% endif %}>Consulting</option>
+                                        <option value="ENT" {% if business.business_type == 'ENT' %}selected{% endif %}>Entertainment</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-envelope me-2"></i>Contact Email <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email" class="form-control form-control-lg" id="contact_email" 
+                                           value="{{ business.contact_email }}" placeholder="business@example.com" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-phone me-2"></i>Contact Phone <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="tel" class="form-control form-control-lg" id="contact_phone" 
+                                           value="{{ business.contact_phone }}" placeholder="+977-1-1234567" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-globe me-2"></i>Website
+                                    </label>
+                                    <input type="url" class="form-control form-control-lg" id="website" 
+                                           value="{{ business.website|default:'' }}" placeholder="https://yourwebsite.com">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-calendar me-2"></i>Established Date
+                                    </label>
+                                    <input type="date" class="form-control form-control-lg" id="established_date" 
+                                           value="{{ business.established_date|date:'Y-m-d' }}">
+                                </div>
+                            </div>
+
+                            <!-- Business Logo -->
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-image me-2"></i>Business Logo
+                                    </h5>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center gap-4">
+                                        <div class="logo-preview">
+                                            {% if business.logo %}
+                                                <img src="{{ business.logo.url }}" alt="Current logo" 
+                                                     class="img-fluid" style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px;">
+                                            {% else %}
+                                                <div class="bg-primary text-white d-flex align-items-center justify-content-center" 
+                                                     style="width: 150px; height: 150px; border-radius: 10px;">
+                                                    <i class="fas fa-image fa-3x"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="flex-grow-1">
+                                            <label class="form-label fw-semibold">Upload New Logo</label>
+                                            <input type="file" class="form-control" id="logo" 
+                                                   accept="image/*" onchange="previewLogo(this)">
+                                            <div class="form-text">Upload a new business logo (optional)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn" disabled>
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <p class="text-muted mt-2 small">
+                                    <span class="text-danger">*</span> Required fields must be filled to save changes
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="success-icon mb-4">
+                    <i class="fas fa-check-circle fa-5x text-success"></i>
+                </div>
+                <h4 class="text-success mb-3">Business Profile Updated Successfully!</h4>
+                <p class="text-muted mb-4">Your business information has been updated.</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                    <a href="{% url 'business_dashboard' %}" class="btn btn-primary">View Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+
+    .success-icon {
+        animation: bounceIn 0.6s ease-out;
+    }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0.3); opacity: 0; }
+        50% { transform: scale(1.05); }
+        70% { transform: scale(0.9); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .logo-preview img {
+        border: 3px solid var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        setupEventListeners();
+        checkFormValidity(); // Initial check
+    });
+
+    function setupEventListeners() {
+        // Form submission
+        document.getElementById('editBusinessForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitBusinessUpdate();
+        });
+
+        // Add event listeners to all required fields
+        const requiredFields = ['name', 'description', 'location', 'contact_email', 'contact_phone', 'business_type'];
+        requiredFields.forEach(function(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', checkFormValidity);
+                field.addEventListener('change', checkFormValidity);
+            }
+        });
+    }
+
+    function checkFormValidity() {
+        const submitBtn = document.getElementById('submitBtn');
+        const requiredFields = ['name', 'description', 'location', 'contact_email', 'contact_phone', 'business_type'];
+        let allFilled = true;
+        
+        requiredFields.forEach(function(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field && (!field.value || field.value.trim() === '')) {
+                allFilled = false;
+            }
+        });
+        
+        // Check email validity
+        const email = document.getElementById('contact_email');
+        if (email && email.value) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                allFilled = false;
+            }
+        }
+        
+        if (submitBtn) {
+            submitBtn.disabled = !allFilled;
+            if (allFilled) {
+                submitBtn.classList.remove('disabled');
+            } else {
+                submitBtn.classList.add('disabled');
+            }
+        }
+    }
+
+    function previewLogo(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const preview = document.querySelector('.logo-preview');
+                preview.innerHTML = `<img src="${e.target.result}" alt="Logo preview" 
+                                         class="img-fluid" style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 3px solid var(--primary-color);">`;
+            };
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    async function submitBusinessUpdate() {
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving Changes...';
+        submitBtn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            
+            // Add form fields
+            formData.append('name', document.getElementById('name').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('location', document.getElementById('location').value);
+            formData.append('contact_email', document.getElementById('contact_email').value);
+            formData.append('contact_phone', document.getElementById('contact_phone').value);
+            formData.append('website', document.getElementById('website').value);
+            formData.append('business_type', document.getElementById('business_type').value);
+            formData.append('established_date', document.getElementById('established_date').value);
+            
+            // Add logo if selected
+            const logo = document.getElementById('logo').files[0];
+            if (logo) {
+                formData.append('logo', logo);
+            }
+
+            // Get CSRF token
+            const csrftoken = getCookie('csrftoken');
+
+            const response = await fetch('/auth/edit-business-profile/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            });
+
+            // Check if response is JSON before parsing
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                const text = await response.text();
+                console.error('Non-JSON response:', text);
+                showToast('Server error: ' + response.status + ' ' + response.statusText, 'danger');
+                return;
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Show success modal
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                successModal.show();
+                
+                // Redirect after modal closes
+                document.getElementById('successModal').addEventListener('hidden.bs.modal', function() {
+                    window.location.href = '/auth/business-dashboard/';
+                }, { once: true });
+            } else {
+                showToast(result.message || 'Business profile update failed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error during business profile update:', error);
+            showToast('An error occurred during business profile update: ' + error.message, 'danger');
+        } finally {
+            // Reset button state
+            submitBtn.innerHTML = originalText;
+            checkFormValidity(); // Re-check form validity
+        }
+    }
+</script>
+{% endblock %}
+

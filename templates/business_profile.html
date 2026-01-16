@@ -1,0 +1,854 @@
+{% extends 'base.html' %} {% block title %} Business Profile - BusinessFeedback
+{%endblock %} {% block content %}
+<!-- Business Header Section -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row" id="business-header">
+      <div class="col-12 text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Business Details Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <!-- Business Information -->
+        <div
+          class="card border-0 shadow-sm mb-4 modern-card"
+          id="business-info"
+        >
+          <!-- Business info will be loaded here -->
+        </div>
+
+        <!-- All Feedbacks Section -->
+        <div class="card border-0 shadow-sm modern-card">
+          <div class="card-header">
+            <h3 class="mb-0 text-white">
+              <i class="fas fa-comments me-2 text-primary"></i>
+              Customer Reviews & Feedback
+            </h3>
+            <p class="text-muted mb-0 modern-subtitle">
+              See what other customers are saying about this business
+            </p>
+          </div>
+          <div class="card-body">
+            <div id="feedbacks-container">
+              <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <!-- Action Card -->
+        <div
+          class="card border-0 shadow-sm mb-4 sticky-top action-card"
+          style="
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            top: 20px;
+          "
+        >
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-star fa-2x mb-2 text-white"></i>
+            </div>
+            <h5 class="card-title text-white fw-bold">Share Your Experience</h5>
+            <p class="card-text text-white mb-4" style="opacity: 0.9">
+              Have you visited this business? Your feedback helps others make
+              informed decisions!
+            </p>
+            <button
+              class="btn btn-white btn-lg w-100 fw-bold text-dark"
+              onclick="addFeedback()"
+              style="
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                background-color: white !important;
+                color: #1a202c !important;
+                border: 1px solid #ddd !important;
+              "
+            >
+              <i
+                class="fas fa-comment me-2"
+                style="color: #1a202c !important"
+              ></i
+              >Write a Review
+            </button>
+          </div>
+        </div>
+
+        <!-- Business Stats -->
+        <div class="card border-0 shadow-sm modern-card" id="business-stats">
+          <!-- Stats will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %} {% block extra_css %}
+<style>
+  /* Modern Dark Theme with Enhanced UI */
+
+  /* Action Card - Modern Glass Effect */
+  .action-card {
+    background: linear-gradient(
+      135deg,
+      rgba(79, 70, 229, 0.1) 0%,
+      rgba(124, 58, 237, 0.1) 100%
+    ) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 20px !important;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .action-card:hover {
+    transform: translateY(-8px) scale(1.02) !important;
+    box-shadow: 0 20px 40px rgba(79, 70, 229, 0.3) !important;
+    border-color: rgba(79, 70, 229, 0.3) !important;
+  }
+
+  .action-card .btn {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+    color: #1a202c !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    padding: 12px 24px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .action-card .btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    color: #1a202c !important;
+  }
+
+  /* Ensure all text and icons in action card buttons are dark */
+  .action-card .btn,
+  .action-card .btn *,
+  .action-card .btn i,
+  .action-card .btn .fas,
+  .action-card .btn .fa {
+    color: #1a202c !important;
+  }
+
+  .action-card .btn:hover,
+  .action-card .btn:hover *,
+  .action-card .btn:hover i,
+  .action-card .btn:hover .fas,
+  .action-card .btn:hover .fa {
+    color: #1a202c !important;
+  }
+
+  /* Ultra-specific override for the review button */
+  .action-card .btn.btn-white.btn-lg,
+  .action-card .btn.btn-white.btn-lg *,
+  .action-card .btn.btn-white.btn-lg i,
+  .action-card .btn.btn-white.btn-lg .fas,
+  .action-card .btn.btn-white.btn-lg .fa {
+    color: #1a202c !important;
+    background-color: white !important;
+    border: 1px solid #ddd !important;
+  }
+
+  .action-card .btn.btn-white.btn-lg:hover,
+  .action-card .btn.btn-white.btn-lg:hover *,
+  .action-card .btn.btn-white.btn-lg:hover i,
+  .action-card .btn.btn-white.btn-lg:hover .fas,
+  .action-card .btn.btn-white.btn-lg:hover .fa {
+    color: #1a202c !important;
+    background-color: #f8f9fa !important;
+  }
+
+  /* Business Header - Modern Design */
+  .business-header {
+    background: linear-gradient(
+      135deg,
+      #2d3748 0%,
+      #4a5568 50%,
+      #2d3748 100%
+    ) !important;
+    border: 1px solid rgba(79, 70, 229, 0.2) !important;
+    border-radius: 24px !important;
+    padding: 3rem !important;
+    margin-bottom: 2rem !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  .business-header::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: linear-gradient(
+      135deg,
+      rgba(79, 70, 229, 0.1) 0%,
+      rgba(124, 58, 237, 0.1) 100%
+    ) !important;
+    pointer-events: none !important;
+  }
+
+  .business-header > * {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  /* Modern Cards */
+  .modern-card {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+    transition: all 0.3s ease !important;
+    overflow: hidden !important;
+  }
+
+  .modern-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+    border-color: rgba(79, 70, 229, 0.3) !important;
+  }
+
+  /* Feedback Cards - Enhanced Design */
+  .feedback-card {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 16px !important;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  .feedback-card::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 4px !important;
+    height: 100% !important;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+    transition: width 0.3s ease !important;
+  }
+
+  .feedback-card:hover {
+    transform: translateX(8px) translateY(-2px) !important;
+    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.2) !important;
+  }
+
+  .feedback-card:hover::before {
+    width: 8px !important;
+  }
+
+  /* Enhanced Rating Stars */
+  .rating-stars {
+    color: #ffc107 !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2)) !important;
+  }
+
+  .rating-stars i {
+    color: #ffc107 !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .rating-stars i:hover {
+    transform: scale(1.2) !important;
+    filter: brightness(1.2) !important;
+  }
+
+  /* Business Logo Enhancement */
+  .business-logo img {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    border: 3px solid rgba(79, 70, 229, 0.3) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  .business-logo:hover img {
+    transform: scale(1.1) rotate(5deg) !important;
+    border-color: rgba(79, 70, 229, 0.6) !important;
+    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.3) !important;
+  }
+
+  /* Dark theme with proper contrast */
+  .text-muted {
+    color: #a0a0a0 !important;
+  }
+
+  .text-white {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .text-dark {
+    color: #ffffff !important;
+  }
+
+  /* Enhanced Card Styling */
+  .card-body {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 2rem !important;
+  }
+
+  .card-title {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 1.5rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .card-text {
+    color: #e2e8f0 !important;
+    line-height: 1.7 !important;
+    font-size: 1.1rem !important;
+  }
+
+  /* Enhanced Card Headers */
+  .card-header {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%) !important;
+    border-bottom: 1px solid rgba(79, 70, 229, 0.2) !important;
+    padding: 1.5rem 2rem !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+
+  /* Modern Typography */
+  .modern-title {
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .modern-subtitle {
+    font-size: 1.2rem !important;
+    color: #a0a0a0 !important;
+    font-weight: 500 !important;
+  }
+
+  /* Business info section */
+  .business-info h6 {
+    color: #a0a0a0 !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    font-size: 0.875rem !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  .business-info p {
+    color: #ffffff !important;
+    font-weight: 500 !important;
+  }
+
+  /* Business header improvements */
+  .business-header {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+    border: 1px solid #4a5568 !important;
+  }
+
+  .business-header h1 {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+
+  .business-header .badge {
+    background-color: #4f46e5 !important;
+    color: #ffffff !important;
+  }
+
+  /* Rating improvements */
+  .rating-stars {
+    color: #ffc107 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+  }
+
+  .rating-stars i {
+    color: #ffc107 !important;
+  }
+
+  /* Feedback cards */
+  .feedback-card .card-body {
+    background-color: #2d3748 !important;
+    color: #ffffff !important;
+    border: 1px solid #4a5568 !important;
+  }
+
+  .feedback-card .card-title {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+
+  .feedback-card .card-text {
+    color: #e2e8f0 !important;
+    line-height: 1.6 !important;
+  }
+
+  .feedback-card .text-muted {
+    color: #a0a0a0 !important;
+  }
+
+  /* Badge colors */
+  .badge.bg-success {
+    background-color: #28a745 !important;
+    color: #ffffff !important;
+  }
+
+  .badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+  }
+
+  .badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+  }
+
+  /* Links */
+  .text-primary {
+    color: #4f46e5 !important;
+  }
+
+  a.text-primary:hover {
+    color: #3730a3 !important;
+  }
+
+  /* Action card specific text styling */
+  .action-card .text-white {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .action-card .card-title {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .action-card .card-text {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Override any remaining problematic colors */
+  .text-primary {
+    color: #4f46e5 !important;
+  }
+
+  .bg-primary {
+    background-color: #4f46e5 !important;
+  }
+
+  .badge.bg-primary {
+    background-color: #212529 !important;
+    color: #ffffff !important;
+  }
+
+  /* Ensure all text on white backgrounds is dark */
+  .card-body h1,
+  .card-body h2,
+  .card-body h3,
+  .card-body h4,
+  .card-body h5,
+  .card-body h6 {
+    color: #212529 !important;
+  }
+
+  .card-body p {
+    color: #6c757d !important;
+  }
+
+  /* Ensure all icons are visible */
+  .fas,
+  .far,
+  .fab {
+    color: inherit !important;
+  }
+
+  /* Fix any remaining white text on light backgrounds */
+  .text-white {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Ensure proper contrast for all elements */
+  .bg-white {
+    background-color: #ffffff !important;
+  }
+
+  .bg-light {
+    background-color: #1a202c !important;
+  }
+
+  /* Page background */
+  body {
+    background-color: #1a202c !important;
+  }
+
+  /* Section backgrounds */
+  section {
+    background-color: #1a202c !important;
+  }
+
+  /* Container backgrounds */
+  .container {
+    background-color: transparent !important;
+  }
+
+  /* Ensure all text is visible */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: #ffffff !important;
+  }
+
+  p {
+    color: #e2e8f0 !important;
+  }
+
+  /* Button styling for dark theme */
+  .btn-outline-secondary {
+    border-color: #4a5568 !important;
+    color: #ffffff !important;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #4a5568 !important;
+    color: #ffffff !important;
+  }
+</style>
+{% endblock %} {% block extra_js %}
+<script>
+  const businessId = {{ business_id }};
+  let businessData = null;
+
+  document.addEventListener('DOMContentLoaded', async function() {
+      await loadBusinessProfile();
+      loadBusinessFeedbacks();
+  });
+
+  async function loadBusinessProfile() {
+      try {
+          const response = await fetch('/Business/business/');
+          const businesses = await response.json();
+          businessData = businesses.find(b => b.id === businessId);
+
+          if (!businessData) {
+              document.getElementById('business-header').innerHTML = `
+                  <div class="col-12 text-center">
+                      <div class="alert alert-danger">
+                          <i class="fas fa-exclamation-triangle me-2"></i>
+                          Business not found.
+                      </div>
+                  </div>
+              `;
+              return;
+          }
+
+          displayBusinessHeader();
+          displayBusinessInfo();
+          displayBusinessStats();
+      } catch (error) {
+          console.error('Error loading business profile:', error);
+      }
+  }
+
+  function displayBusinessHeader() {
+      const ratingStars = generateStars(businessData.rating);
+      const businessType = getBusinessTypeLabel(businessData.business_type);
+
+      document.getElementById('business-header').innerHTML = `
+          <div class="business-header">
+          <div class="row align-items-center">
+          <div class="col-lg-8">
+              <div class="d-flex align-items-center">
+                  <div class="business-logo me-4">
+                      ${businessData.logo ?
+                          `<img src="${businessData.logo}" alt="${businessData.name}" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">` :
+                          `<div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; font-size: 2.5rem; box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);">
+                              <i class="fas fa-building"></i>
+                          </div>`
+                      }
+                  </div>
+                  <div>
+                      <h1 class="modern-title mb-3">${businessData.name}</h1>
+                      <div class="d-flex align-items-center mb-3">
+                          <div class="rating me-3 rating-stars">${ratingStars}</div>
+                          <span class="h4 mb-0 text-white fw-bold">${businessData.rating}/5</span>
+                          <span class="text-muted ms-2 modern-subtitle">(${businessData.reviews_count} reviews)</span>
+                      </div>
+                      <span class="badge bg-primary text-white fs-6 px-3 py-2" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);">${businessType}</span>
+                  </div>
+              </div>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+              <div class="d-flex flex-column gap-2">
+                  <a href="/browse-businesses/" class="btn btn-outline-secondary btn-lg" style="border-radius: 12px; padding: 12px 24px; font-weight: 600;">
+                      <i class="fas fa-arrow-left me-2"></i>Back to Browse
+                  </a>
+              </div>
+          </div>
+          </div>
+          </div>
+      `;
+  }
+
+  function displayBusinessInfo() {
+      document.getElementById('business-info').innerHTML = `
+          <div class="card-header">
+              <h3 class="mb-0 text-white">
+                  <i class="fas fa-info-circle me-2 text-primary"></i>
+                  Business Information
+              </h3>
+          </div>
+          <div class="card-body business-info">
+              <div class="row">
+                  <div class="col-md-6">
+                      <div class="mb-4">
+                          <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Description</h6>
+                          <p class="text-white fs-5" style="line-height: 1.8;">${businessData.description || 'No description available.'}</p>
+                      </div>
+
+                      <div class="mb-4">
+                          <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Business Type</h6>
+                          <p class="text-white fs-5 fw-semibold">${getBusinessTypeLabel(businessData.business_type)}</p>
+                      </div>
+                  </div>
+                  <div class="col-md-6">
+                      ${businessData.location ? `
+                          <div class="mb-4">
+                              <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Location</h6>
+                              <p class="text-white fs-5"><i class="fas fa-map-marker-alt me-2 text-primary"></i>${businessData.location}</p>
+                          </div>
+                      ` : ''}
+
+                      ${businessData.contact_phone ? `
+                          <div class="mb-4">
+                              <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Phone</h6>
+                              <p class="text-white fs-5"><i class="fas fa-phone me-2 text-primary"></i>${businessData.contact_phone}</p>
+                          </div>
+                      ` : ''}
+
+                      ${businessData.contact_email ? `
+                          <div class="mb-4">
+                              <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Email</h6>
+                              <p class="text-white fs-5"><i class="fas fa-envelope me-2 text-primary"></i>${businessData.contact_email}</p>
+                          </div>
+                      ` : ''}
+
+                      ${businessData.website ? `
+                          <div class="mb-4">
+                              <h6 class="text-muted mb-3 fw-bold text-uppercase" style="letter-spacing: 1px;">Website</h6>
+                              <p class="text-white fs-5"><i class="fas fa-globe me-2 text-primary"></i><a href="${businessData.website}" target="_blank" class="text-primary fw-semibold">Visit Website</a></p>
+                          </div>
+                      ` : ''}
+                  </div>
+              </div>
+          </div>
+      `;
+  }
+
+  function displayBusinessStats() {
+      document.getElementById('business-stats').innerHTML = `
+          <div class="card-header">
+              <h5 class="mb-0 text-white">
+                  <i class="fas fa-chart-bar me-2 text-primary"></i>
+                  Statistics
+              </h5>
+          </div>
+          <div class="card-body">
+              <div class="row text-center">
+                  <div class="col-6">
+                      <div class="border-end border-secondary" style="border-right: 2px solid rgba(79, 70, 229, 0.3) !important;">
+                          <div class="p-3">
+                              <h2 class="text-white mb-2 fw-bold" style="font-size: 2.5rem; background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${businessData.rating}</h2>
+                              <p class="text-muted mb-0 fw-semibold text-uppercase" style="letter-spacing: 1px; font-size: 0.9rem;">Average Rating</p>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="col-6">
+                      <div class="p-3">
+                          <h2 class="text-white mb-2 fw-bold" style="font-size: 2.5rem; background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${businessData.reviews_count}</h2>
+                          <p class="text-muted mb-0 fw-semibold text-uppercase" style="letter-spacing: 1px; font-size: 0.9rem;">Total Reviews</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      `;
+  }
+
+  async function loadBusinessFeedbacks() {
+      try {
+          // Wait for business data to be loaded first
+          if (!businessData) {
+              console.log('Business data not loaded yet, waiting...');
+              setTimeout(loadBusinessFeedbacks, 100);
+              return;
+          }
+
+          const response = await fetch('/Feedback/feedback/');
+          const feedbacks = await response.json();
+
+          // Filter feedbacks for this business with null safety
+          const businessFeedbacks = feedbacks.filter(feedback =>
+              feedback.business && businessData && feedback.business === businessData.id
+          );
+
+          displayFeedbacks(businessFeedbacks);
+      } catch (error) {
+          console.error('Error loading feedbacks:', error);
+      }
+  }
+
+  function displayFeedbacks(feedbacks) {
+      const container = document.getElementById('feedbacks-container');
+      container.innerHTML = '';
+
+
+      if (feedbacks.length === 0) {
+          container.innerHTML = `
+              <div class="text-center py-5">
+                  <i class="fas fa-comment-slash fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">No reviews yet</h5>
+                  <p class="text-muted">Be the first to share your experience with this business!</p>
+                  <p class="text-muted small">
+                      <i class="fas fa-arrow-up me-1"></i>
+                      Use the "Write a Review" button above to get started
+                  </p>
+              </div>
+          `;
+          return;
+      }
+
+      // Sort by creation date (newest first)
+      feedbacks.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      feedbacks.forEach((feedback, index) => {
+          const feedbackCard = createFeedbackCard(feedback, index);
+          container.appendChild(feedbackCard);
+      });
+  }
+
+  function createFeedbackCard(feedback, index) {
+      const col = document.createElement('div');
+      col.className = 'mb-4';
+      col.setAttribute('data-aos', 'fade-up');
+      col.setAttribute('data-aos-delay', (index + 1) * 100);
+
+      const ratingStars = generateStars(feedback.rating);
+      const sentimentClass = feedback.sentiment === 'POS' ? 'success' :
+                            feedback.sentiment === 'NEG' ? 'danger' : 'warning';
+      const sentimentIcon = feedback.sentiment === 'POS' ? 'fa-smile' :
+                           feedback.sentiment === 'NEG' ? 'fa-frown' : 'fa-meh';
+      const sentimentText = feedback.sentiment === 'POS' ? 'Positive' :
+                           feedback.sentiment === 'NEG' ? 'Negative' : 'Neutral';
+
+      col.innerHTML = `
+          <div class="card border-0 shadow-sm feedback-card">
+              <div class="card-body">
+                  <div class="d-flex align-items-start justify-content-between mb-4">
+                      <div class="d-flex align-items-center">
+                          <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);">
+                              <i class="fas fa-user"></i>
+                          </div>
+                          <div>
+                              <h6 class="mb-2 text-white fw-bold fs-5">
+                                  <a href="#" onclick="viewUserProfile(${feedback.user})" class="text-white text-decoration-none" style="cursor: pointer;">
+                                      ${feedback.username || `User ${feedback.user}`}
+                                  </a>
+                              </h6>
+                              <div class="rating small">${ratingStars}</div>
+                          </div>
+                      </div>
+                      <div class="text-end">
+                          <span class="badge bg-${sentimentClass} px-3 py-2" style="border-radius: 12px; font-weight: 600;">
+                              <i class="fas ${sentimentIcon} me-1"></i>${sentimentText}
+                          </span>
+                          <p class="text-muted small mb-0 mt-2 fw-semibold">${new Date(feedback.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</p>
+                      </div>
+                  </div>
+
+                  <p class="card-text text-white fs-5" style="line-height: 1.7; font-style: italic;">"${feedback.comment}"</p>
+
+                  ${feedback.rating ? `
+                      <div class="d-flex align-items-center justify-content-between mt-4 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                          <div class="rating">${ratingStars}</div>
+                          <small class="text-muted fw-semibold">Rating: ${feedback.rating}/5</small>
+                      </div>
+                  ` : ''}
+              </div>
+          </div>
+      `;
+
+      return col;
+  }
+
+  function generateStars(rating) {
+      const fullStars = Math.floor(rating);
+      const hasHalfStar = rating % 1 !== 0;
+      let stars = '';
+
+      for (let i = 0; i < fullStars; i++) {
+          stars += '<i class="fas fa-star text-warning"></i>';
+      }
+
+      if (hasHalfStar) {
+          stars += '<i class="fas fa-star-half-alt text-warning"></i>';
+      }
+
+      const emptyStars = 5 - Math.ceil(rating);
+      for (let i = 0; i < emptyStars; i++) {
+          stars += '<i class="far fa-star text-warning"></i>';
+      }
+
+      return stars;
+  }
+
+  function getBusinessTypeLabel(type) {
+      const types = {
+          'TECH': 'Technology',
+          'FOOD': 'Food & Beverage',
+          'HEALTH': 'Healthcare',
+          'EDU': 'Education',
+          'FIN': 'Finance',
+          'RETAIL': 'Retail',
+          'CONS': 'Consulting',
+          'ENT': 'Entertainment'
+      };
+      return types[type] || type;
+  }
+
+  function addFeedback() {
+      // Navigate to add feedback page with pre-selected business
+      window.location.href = `/add-feedback/?business_id=${businessId}&business_name=${encodeURIComponent(businessData.name)}`;
+  }
+
+  function viewUserProfile(userId) {
+      // Navigate to public user profile page
+      window.location.href = `/user-profile/${userId}/`;
+  }
+</script>
+{% endblock %}

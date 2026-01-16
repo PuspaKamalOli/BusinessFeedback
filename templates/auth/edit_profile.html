@@ -1,0 +1,462 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3">Edit Profile</h1>
+                <p class="lead mb-0">Update your personal information and preferences</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{% url 'user_profile' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="fas fa-user-edit me-2"></i>Update Profile
+                        </h3>
+                        <p class="mb-0 mt-2">Keep your information up to date</p>
+                    </div>
+                    <div class="card-body p-5">
+                        <form id="editProfileForm" novalidate>
+                            <!-- Personal Information -->
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-user me-2"></i>Personal Information
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user me-2"></i>First Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="first_name"
+                                        value="{{ user.first_name }}" placeholder="Your first name" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user me-2"></i>Last Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="last_name"
+                                        value="{{ user.last_name }}" placeholder="Your last name" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-envelope me-2"></i>Email Address <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <input type="email" class="form-control form-control-lg" id="email"
+                                        value="{{ user.email }}" placeholder="your.email@example.com" required>
+                                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-phone me-2"></i>Phone Number <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="tel" class="form-control form-control-lg" id="phone_number"
+                                        value="{% if user.userprofile %}{{ user.userprofile.phone_number }}{% endif %}"
+                                        placeholder="+977-1-1234567" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase me-2"></i>Profession <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="profession"
+                                        value="{% if user.userprofile %}{{ user.userprofile.profession }}{% endif %}"
+                                        placeholder="Your profession or job title" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-calendar me-2"></i>Date of Birth
+                                    </label>
+                                    <input type="date" class="form-control form-control-lg" id="date_of_birth"
+                                        value="{% if user.userprofile and user.userprofile.date_of_birth %}{{ user.userprofile.date_of_birth|date:'Y-m-d' }}{% endif %}">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Address <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="address" rows="3" placeholder="Your address..."
+                                        required>{% if user.userprofile %}{{ user.userprofile.address }}{% endif %}</textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-info me-2"></i>Bio
+                                    </label>
+                                    <textarea class="form-control" id="bio" rows="4"
+                                        placeholder="Tell us about yourself...">{% if user.userprofile %}{{ user.userprofile.bio }}{% endif %}</textarea>
+                                    <div class="form-text">
+                                        <span id="bioCharCount">{% if user.userprofile and user.userprofile.bio %}{{
+                                            user.userprofile.bio|length }}{% else %}0{% endif %}</span>/500 characters
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Profile Picture -->
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-image me-2"></i>Profile Picture
+                                    </h5>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center gap-4">
+                                        <div class="profile-preview">
+                                            {% if user.userprofile and user.userprofile.profile_picture %}
+                                            <img src="{{ user.userprofile.profile_picture.url }}"
+                                                alt="Current profile picture" class="img-fluid rounded-circle"
+                                                style="width: 100px; height: 100px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                                style="width: 100px; height: 100px;">
+                                                <i class="fas fa-user fa-2x"></i>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <label class="form-label fw-semibold">Upload New Picture</label>
+                                            <input type="file" class="form-control" id="profile_picture"
+                                                accept="image/*" onchange="previewProfilePicture(this)">
+                                            <div class="form-text">Upload a new profile picture (optional)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn" disabled>
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                                <p class="text-muted mt-2 small">
+                                    <span class="text-danger">*</span> Required fields must be filled to save changes
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="success-icon mb-4">
+                    <i class="fas fa-check-circle fa-5x text-success"></i>
+                </div>
+                <h4 class="text-success mb-3">Profile Updated Successfully!</h4>
+                <p class="text-muted mb-4">Your profile information has been updated.</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                    <a href="{% url 'user_profile' %}" class="btn btn-primary">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+
+    .success-icon {
+        animation: bounceIn 0.6s ease-out;
+    }
+
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0.3);
+            opacity: 0;
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        70% {
+            transform: scale(0.9);
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .profile-preview img {
+        border: 3px solid var(--primary-color);
+    }
+
+    .char-counter {
+        font-size: 0.9rem;
+    }
+
+    .char-counter.warning {
+        color: var(--warning-color);
+    }
+
+    .char-counter.danger {
+        color: var(--danger-color);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        setupEventListeners();
+        checkFormValidity(); // Initial check on page load
+    });
+
+    function setupEventListeners() {
+        // Form submission
+        document.getElementById('editProfileForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            submitProfileUpdate();
+        });
+
+        // Bio character counter
+        document.getElementById('bio').addEventListener('input', function () {
+            updateCharCounter();
+        });
+
+        // Real-time validation
+        document.getElementById('email').addEventListener('blur', validateEmail);
+
+        // Add event listeners to all required fields to check form validity
+        const requiredFields = ['first_name', 'last_name', 'email', 'phone_number', 'profession', 'address'];
+        requiredFields.forEach(function (fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', checkFormValidity);
+                field.addEventListener('change', checkFormValidity);
+            }
+        });
+    }
+
+    function checkFormValidity() {
+        const submitBtn = document.getElementById('submitBtn');
+        const requiredFields = ['first_name', 'last_name', 'email', 'phone_number', 'profession', 'address'];
+        let allFilled = true;
+
+        requiredFields.forEach(function (fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field && (!field.value || field.value.trim() === '')) {
+                allFilled = false;
+            }
+        });
+
+        // Also check if email is valid
+        const email = document.getElementById('email');
+        if (email && email.value) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                allFilled = false;
+            }
+        }
+
+        // Enable/disable button based on form validity
+        if (submitBtn) {
+            submitBtn.disabled = !allFilled;
+            if (allFilled) {
+                submitBtn.classList.remove('disabled');
+            } else {
+                submitBtn.classList.add('disabled');
+            }
+        }
+    }
+
+    function updateCharCounter() {
+        const textarea = document.getElementById('bio');
+        const counter = document.getElementById('bioCharCount');
+        const length = textarea.value.length;
+
+        counter.textContent = length;
+        counter.className = 'char-counter';
+
+        if (length > 450) {
+            counter.classList.add('danger');
+        } else if (length > 400) {
+            counter.classList.add('warning');
+        }
+    }
+
+    function validateEmail() {
+        const email = document.getElementById('email');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (email.value && !emailRegex.test(email.value)) {
+            email.classList.add('is-invalid');
+            checkFormValidity(); // Update button state
+            return false;
+        } else {
+            email.classList.remove('is-invalid');
+            checkFormValidity(); // Update button state
+            return true;
+        }
+    }
+
+    function previewProfilePicture(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const preview = document.querySelector('.profile-preview');
+                preview.innerHTML = `<img src="${e.target.result}" alt="Profile preview" 
+                                         class="img-fluid rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">`;
+            };
+
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Helper function to get CSRF token (same as in base.html)
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    async function submitProfileUpdate() {
+        const form = document.getElementById('editProfileForm');
+        let didRedirect = false; // track success to avoid resetting button state
+
+        // Validate form
+        if (!validateForm()) {
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        const originalText = submitBtn.innerHTML;
+
+        // Show loading state
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving Changes...';
+        submitBtn.disabled = true;
+
+        try {
+            const formData = new FormData();
+
+            // Add form fields
+            formData.append('first_name', document.getElementById('first_name').value);
+            formData.append('last_name', document.getElementById('last_name').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('phone_number', document.getElementById('phone_number').value);
+            formData.append('profession', document.getElementById('profession').value);
+            formData.append('address', document.getElementById('address').value);
+            formData.append('bio', document.getElementById('bio').value);
+            formData.append('date_of_birth', document.getElementById('date_of_birth').value);
+
+            // Add profile picture if selected
+            const profilePicture = document.getElementById('profile_picture').files[0];
+            if (profilePicture) {
+                formData.append('profile_picture', profilePicture);
+            }
+
+            // Get CSRF token
+            const csrftoken = getCookie('csrftoken');
+
+            const response = await fetch('/auth/edit-profile/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin' // Include cookies for same-origin requests
+            });
+
+            // Check if response is JSON before parsing
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                // If not JSON, try to get text and show error
+                const text = await response.text();
+                console.error('Non-JSON response:', text);
+                showToast('Server error: ' + response.status + ' ' + response.statusText, 'danger');
+                return;
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Reflect final state and redirect immediately to avoid ambiguity
+                submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Saved! Redirecting...';
+                submitBtn.disabled = true;
+                didRedirect = true;
+                window.location.href = '/auth/profile/';
+            } else {
+                showToast(result.message || 'Profile update failed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error during profile update:', error);
+            showToast('An error occurred during profile update: ' + error.message, 'danger');
+        } finally {
+            // Reset button state only if we didn't already redirect on success
+            if (!didRedirect) {
+                submitBtn.innerHTML = originalText;
+                checkFormValidity(); // Re-check form validity instead of always enabling
+            }
+        }
+    }
+
+    function validateForm() {
+        let isValid = true;
+
+        // Validate email
+        if (!validateEmail()) {
+            isValid = false;
+        }
+
+        return isValid;
+    }
+</script>
+{% endblock %}

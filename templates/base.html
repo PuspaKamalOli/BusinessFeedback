@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BusinessFeedback - Connect Businesses & Customers{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=2">
+
+    <!-- Professional Dark Theme Styles -->
+    <style>
+        /* Theme-aware backgrounds */
+        html {
+            background-color: var(--bg-primary) !important;
+        }
+
+        body {
+            background-color: var(--bg-primary) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+        }
+
+        main {
+            background-color: var(--bg-primary) !important;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Dark theme backgrounds */
+        [data-bs-theme="dark"] html,
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] main {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Light theme backgrounds */
+        [data-bs-theme="light"] html,
+        [data-bs-theme="light"] body,
+        [data-bs-theme="light"] main {
+            background-color: #ffffff !important;
+        }
+
+        /* Theme-aware container backgrounds */
+        .container-fluid {
+            background-color: var(--bg-primary) !important;
+        }
+
+        .row {
+            background-color: transparent !important;
+        }
+
+        .container {
+            background-color: transparent !important;
+        }
+
+        /* Theme-aware background overrides */
+        .bg-white {
+            background-color: var(--bg-card) !important;
+        }
+
+        .bg-light {
+            background-color: var(--bg-secondary) !important;
+        }
+
+        /* Dark theme specific */
+        [data-bs-theme="dark"] .container-fluid,
+        [data-bs-theme="dark"] .bg-white,
+        [data-bs-theme="dark"] .bg-light {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Light theme specific */
+        [data-bs-theme="light"] .container-fluid,
+        [data-bs-theme="light"] .bg-white,
+        [data-bs-theme="light"] .bg-light {
+            background-color: #ffffff !important;
+        }
+
+        /* Professional card styling */
+        .card {
+            background-color: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .card-body {
+            color: var(--text-primary) !important;
+        }
+
+        .card-title {
+            color: var(--text-primary) !important;
+        }
+
+        .card-text {
+            color: var(--text-muted) !important;
+        }
+
+        /* Professional button styling */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+            border: none !important;
+            color: white !important;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color)) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3) !important;
+        }
+
+        /* Professional form styling */
+        .form-control {
+            background-color: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .form-control:focus {
+            background-color: var(--bg-card) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--text-primary) !important;
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25) !important;
+        }
+
+        .form-select {
+            background-color: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* Professional table styling */
+        .table {
+            color: var(--text-primary) !important;
+        }
+
+        .table-striped>tbody>tr:nth-of-type(odd)>td {
+            background-color: var(--bg-secondary) !important;
+        }
+
+        /* Professional alert styling */
+        .alert {
+            border: none !important;
+        }
+
+        .alert-success {
+            background-color: rgba(16, 185, 129, 0.1) !important;
+            color: var(--accent-color) !important;
+            border-left: 4px solid var(--accent-color) !important;
+        }
+
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.1) !important;
+            color: var(--danger-color) !important;
+            border-left: 4px solid var(--danger-color) !important;
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.1) !important;
+            color: var(--warning-color) !important;
+            border-left: 4px solid var(--warning-color) !important;
+        }
+
+        .alert-info {
+            background-color: rgba(59, 130, 246, 0.1) !important;
+            color: var(--info-color) !important;
+            border-left: 4px solid var(--info-color) !important;
+        }
+
+        /* Professional pagination */
+        .pagination .page-link {
+            background-color: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .pagination .page-link:hover {
+            background-color: var(--bg-hover) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--primary-color) !important;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+
+        /* Professional badge styling */
+        .badge {
+            font-weight: 500 !important;
+        }
+
+        .badge.bg-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        }
+
+        .badge.bg-success {
+            background: linear-gradient(135deg, var(--accent-color), #10b981) !important;
+        }
+
+        .badge.bg-warning {
+            background: linear-gradient(135deg, var(--warning-color), #f59e0b) !important;
+        }
+
+        .badge.bg-danger {
+            background: linear-gradient(135deg, var(--danger-color), #ef4444) !important;
+        }
+
+        /* Professional text colors with better visibility */
+        .text-muted {
+            color: #cbd5e1 !important;
+        }
+
+        .text-primary {
+            color: #60a5fa !important;
+        }
+
+        .text-success {
+            color: #34d399 !important;
+        }
+
+        .text-warning {
+            color: #fbbf24 !important;
+        }
+
+        .text-danger {
+            color: #f87171 !important;
+        }
+
+        /* Theme-aware text visibility */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text-primary) !important;
+        }
+
+        p,
+        span,
+        div,
+        a {
+            color: var(--text-secondary) !important;
+        }
+
+        .lead {
+            color: var(--text-secondary) !important;
+        }
+
+        .small,
+        small {
+            color: var(--text-muted) !important;
+        }
+
+        /* Dark theme specific overrides */
+        [data-bs-theme="dark"] h1,
+        [data-bs-theme="dark"] h2,
+        [data-bs-theme="dark"] h3,
+        [data-bs-theme="dark"] h4,
+        [data-bs-theme="dark"] h5,
+        [data-bs-theme="dark"] h6 {
+            color: #ffffff !important;
+        }
+
+        [data-bs-theme="dark"] p,
+        [data-bs-theme="dark"] span,
+        [data-bs-theme="dark"] div,
+        [data-bs-theme="dark"] a {
+            color: #f1f5f9 !important;
+        }
+
+        /* Light theme specific overrides */
+        [data-bs-theme="light"] h1,
+        [data-bs-theme="light"] h2,
+        [data-bs-theme="light"] h3,
+        [data-bs-theme="light"] h4,
+        [data-bs-theme="light"] h5,
+        [data-bs-theme="light"] h6 {
+            color: #0f172a !important;
+        }
+
+        [data-bs-theme="light"] p,
+        [data-bs-theme="light"] span,
+        [data-bs-theme="light"] div,
+        [data-bs-theme="light"] a {
+            color: #1e293b !important;
+        }
+
+        /* Professional section backgrounds */
+        .py-5 {
+            background-color: var(--bg-primary) !important;
+        }
+
+        .py-4 {
+            background-color: var(--bg-primary) !important;
+        }
+
+        /* Professional hero sections */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        }
+
+        /* Professional display text */
+        .display-1,
+        .display-2,
+        .display-3,
+        .display-4,
+        .display-5,
+        .display-6 {
+            color: var(--text-primary) !important;
+        }
+
+        .lead {
+            color: var(--text-secondary) !important;
+        }
+
+        /* Professional list styling */
+        .list-unstyled li a {
+            color: var(--text-muted) !important;
+            text-decoration: none !important;
+            transition: color 0.3s ease !important;
+        }
+
+        .list-unstyled li a:hover {
+            color: var(--primary-color) !important;
+        }
+
+        /* Navigation styling */
+        .navbar-nav .nav-link {
+            color: white !important;
+            font-weight: 500 !important;
+            transition: all 0.3s ease !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.5rem !important;
+            margin: 0 0.25rem !important;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #fbbf24 !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        .navbar-nav .nav-link.active {
+            color: #fbbf24 !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .navbar-toggler {
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+        }
+
+        .dropdown-menu {
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            box-shadow: var(--shadow-lg) !important;
+        }
+
+        .dropdown-item {
+            color: var(--text-primary) !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-hover) !important;
+            color: var(--primary-color) !important;
+        }
+
+        /* Additional professional styling */
+        .text-center {
+            color: var(--text-primary) !important;
+        }
+
+        .text-center h5 {
+            color: var(--text-primary) !important;
+        }
+
+        .text-center p {
+            color: var(--text-muted) !important;
+        }
+
+        .fa-3x {
+            color: var(--text-muted) !important;
+        }
+
+        /* Loading spinner styling */
+        .spinner-border {
+            color: var(--primary-color) !important;
+        }
+
+        /* Professional section backgrounds */
+        section {
+            background-color: var(--bg-primary) !important;
+        }
+
+        /* Professional card headers */
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+            color: white !important;
+            border-bottom: none !important;
+        }
+
+        /* Professional loading states */
+        .loading-shimmer {
+            background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Footer styling */
+        .footer {
+            background: linear-gradient(135deg, rgb(15, 23, 42), #1e293b) !important;
+            color: var(--text-primary) !important;
+            border-top: 1px solid var(--border-color) !important;
+            margin-top: 0;
+        }
+
+        .footer h5 {
+            color: var(--text-primary) !important;
+        }
+
+        .footer p {
+            color: var(--text-muted) !important;
+        }
+
+        .footer a {
+            color: var(--text-muted) !important;
+            text-decoration: none !important;
+            transition: color 0.3s ease !important;
+        }
+
+        .footer a:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .footer hr {
+            border-color: var(--border-color) !important;
+        }
+
+        /* Additional UI improvements */
+        .container-fluid {
+            background-color: var(--bg-primary) !important;
+        }
+
+        .row {
+            background-color: transparent !important;
+        }
+
+        /* Ensure all sections have consistent background */
+        section {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Better card styling */
+        .card {
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .card-body {
+            background: var(--bg-card) !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* Better button styling */
+        .btn-outline-primary {
+            border-color: var(--primary-color) !important;
+            color: var(--primary-color) !important;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+        }
+
+        /* Better form styling */
+        .form-label {
+            color: var(--text-primary) !important;
+        }
+
+        /* Better pagination */
+        .pagination .page-link {
+            background-color: var(--bg-card) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .pagination .page-link:hover {
+            background-color: var(--bg-hover) !important;
+            border-color: var(--primary-color) !important;
+            color: var(--primary-color) !important;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+
+        /* Global background override to ensure no white backgrounds */
+        * {
+            background-color: inherit !important;
+        }
+
+        html,
+        body,
+        main,
+        section,
+        .container,
+        .container-fluid {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Force all elements to have dark background */
+        body>* {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Ensure footer and all its children have dark background */
+        .footer,
+        .footer * {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Force the entire document to have dark background */
+        :root {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Override any remaining white backgrounds */
+        .bg-white,
+        .bg-light,
+        .bg-body,
+        .bg-body-tertiary {
+            background-color: rgb(15, 23, 42) !important;
+        }
+
+        /* Remove excessive bottom spacing */
+        body,
+        html {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .footer {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        /* Ensure no extra space after footer */
+        .footer::after {
+            display: none !important;
+        }
+
+
+        /* Dark theme navbar styling (permanent) */
+        #mainNavbar {
+            background: linear-gradient(135deg, rgb(15, 23, 42), #1e293b) !important;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4) !important;
+            border-bottom: 1px solid #334155 !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .navbar-brand,
+        .navbar-nav .nav-link {
+            color: white !important;
+        }
+    </style>
+
+    <!-- Modern UI Scripts -->
+    <script src="{% static 'js/react-app.js' %}?v=2"></script>
+    <script src="{% static 'js/modern-components.js' %}?v=2"></script>
+    <script src="{% static 'js/modern-ui.js' %}?v=3"></script>
+    <script src="{% static 'js/force-styling.js' %}?v=2"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}" style="color: white !important; font-weight: 700;">
+                <i class="fas fa-comments me-2" style="color: #fbbf24 !important;"></i>BusinessFeedback
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'browse_businesses' %}">Browse Businesses</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'businesses' %}">Business Rankings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users' %}">User Rankings</a>
+                    </li>
+                    {% if user.is_authenticated and user_has_business %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'business_dashboard' %}">Analytics</a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i>{{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'user_profile' %}">
+                                    <i class="fas fa-user me-2"></i>My Profile
+                                </a></li>
+                            <li><a class="dropdown-item" href="{% url 'edit_profile' %}">
+                                    <i class="fas fa-edit me-2"></i>Edit Profile
+                                </a></li>
+                            {% if user_has_business %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{% url 'business_dashboard' %}">
+                                    <i class="fas fa-chart-line me-2"></i>Business Dashboard
+                                </a></li>
+                            <li><a class="dropdown-item" href="{% url 'business_feedbacks' %}">
+                                    <i class="fas fa-comments me-2"></i>View Feedbacks
+                                </a></li>
+                            {% endif %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_register' %}">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'business_register' %}">
+                            <i class="fas fa-building me-1"></i>Business
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-comments me-2"></i>BusinessFeedback</h5>
+                    <p class="text-muted">Connecting businesses and customers through AI-powered feedback analysis.</p>
+                </div>
+                <div class="col-md-2">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'businesses' %}">Businesses</a></li>
+                        <li><a href="{% url 'users' %}">Users</a></li>
+                        <li><a href="{% url 'rankings' %}">Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Features</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">AI Translation</a></li>
+                        <li><a href="#">Sentiment Analysis</a></li>
+                        <li><a href="#">Spam Detection</a></li>
+                        <li><a href="#">Business Rankings</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i>info@businessfeedback.com</li>
+                        <li><i class="fas fa-phone me-2"></i>+977-1-1234567</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i>Kathmandu, Nepal</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2025 BusinessFeedback. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0">Developed by: Puspa Kamal Oli, Rizan Bhandari, Sumiran Dahal</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Chart.js (already loaded above) -->
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Dark Mode is now permanent - no toggle functionality
+
+        // Apply theme-specific colors
+        function applyThemeColors(theme) {
+            const html = document.documentElement;
+            const body = document.body;
+            const main = document.querySelector('main');
+
+            if (theme === 'dark') {
+                // Dark theme colors
+                html.style.backgroundColor = 'rgb(15, 23, 42)';
+                body.style.backgroundColor = 'rgb(15, 23, 42)';
+                body.style.color = '#ffffff';
+                if (main) main.style.backgroundColor = 'rgb(15, 23, 42)';
+
+                // Update all text elements
+                const textElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, a');
+                textElements.forEach(el => {
+                    if (el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'H3' ||
+                        el.tagName === 'H4' || el.tagName === 'H5' || el.tagName === 'H6') {
+                        el.style.color = '#ffffff';
+                    } else {
+                        el.style.color = '#f1f5f9';
+                    }
+                });
+            } else {
+                // Light theme colors
+                html.style.backgroundColor = '#ffffff';
+                body.style.backgroundColor = '#ffffff';
+                body.style.color = '#0f172a';
+                if (main) main.style.backgroundColor = '#ffffff';
+
+                // Update all text elements
+                const textElements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, a');
+                textElements.forEach(el => {
+                    if (el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'H3' ||
+                        el.tagName === 'H4' || el.tagName === 'H5' || el.tagName === 'H6') {
+                        el.style.color = '#0f172a';
+                    } else {
+                        el.style.color = '#1e293b';
+                    }
+                });
+            }
+        }
+
+        // Set dark mode as permanent default
+        function loadTheme() {
+            // Always set dark mode
+            document.documentElement.setAttribute('data-bs-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+
+            // Apply dark theme colors
+            applyThemeColors('dark');
+        }
+
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadTheme();
+
+            // Force background color on all elements
+            function forceDarkBackground() {
+                document.documentElement.style.backgroundColor = 'rgb(15, 23, 42)';
+                document.body.style.backgroundColor = 'rgb(15, 23, 42)';
+
+                // Force background on all elements
+                const allElements = document.querySelectorAll('*');
+                allElements.forEach(el => {
+                    if (el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+                        el.style.backgroundColor = 'rgb(15, 23, 42)';
+                    }
+                });
+            }
+
+            forceDarkBackground();
+
+            // Re-apply on window load to catch any dynamically loaded content
+            window.addEventListener('load', forceDarkBackground);
+        });
+
+        // Advanced UI Features
+        function initializeAdvancedUI() {
+            addScrollProgress();
+            addBackToTopButton();
+            addKeyboardNavigation();
+            addFocusManagement();
+            addAccessibilityFeatures();
+        }
+
+        // Scroll progress indicator
+        function addScrollProgress() {
+            const progressBar = document.createElement('div');
+            progressBar.id = 'scroll-progress';
+            progressBar.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+                z-index: 9999;
+                transition: width 0.1s ease;
+            `;
+            document.body.appendChild(progressBar);
+
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.pageYOffset;
+                const docHeight = document.body.scrollHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                progressBar.style.width = scrollPercent + '%';
+            });
+        }
+
+        // Back to top button
+        function addBackToTopButton() {
+            // Remove existing button if any
+            const existingButton = document.getElementById('backToTopBtn');
+            if (existingButton) {
+                existingButton.remove();
+            }
+
+            const backToTop = document.createElement('button');
+            backToTop.id = 'backToTopBtn';
+            backToTop.innerHTML = '<i class="fas fa-arrow-up"></i>';
+            backToTop.className = 'btn btn-primary position-fixed';
+            backToTop.style.cssText = `
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                display: none;
+                z-index: 9999;
+                background: linear-gradient(135deg, #fbbf24, #f59e0b);
+                border: none;
+                color: white;
+                font-size: 1.2rem;
+                box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                cursor: pointer;
+                align-items: center;
+                justify-content: center;
+            `;
+
+
+            backToTop.onclick = (e) => {
+                e.preventDefault();
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            };
+
+            // Add hover effects
+            backToTop.addEventListener('mouseenter', () => {
+                backToTop.style.transform = 'translateY(-5px) scale(1.1)';
+                backToTop.style.boxShadow = '0 12px 35px rgba(251, 191, 36, 0.5)';
+            });
+
+            backToTop.addEventListener('mouseleave', () => {
+                backToTop.style.transform = 'translateY(0) scale(1)';
+                backToTop.style.boxShadow = '0 8px 25px rgba(251, 191, 36, 0.4)';
+            });
+
+            document.body.appendChild(backToTop);
+
+            // Improved scroll detection
+            let ticking = false;
+            function updateScrollButton() {
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                if (scrollTop > 300) {
+                    backToTop.style.display = 'flex';
+                } else {
+                    backToTop.style.display = 'none';
+                }
+                ticking = false;
+            }
+
+            function requestTick() {
+                if (!ticking) {
+                    requestAnimationFrame(updateScrollButton);
+                    ticking = true;
+                }
+            }
+
+            window.addEventListener('scroll', requestTick);
+        }
+
+        // Keyboard navigation
+        function addKeyboardNavigation() {
+            document.addEventListener('keydown', (e) => {
+                // Alt + 1-9 for navigation
+                if (e.altKey && e.key >= '1' && e.key <= '9') {
+                    e.preventDefault();
+                    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+                    const index = parseInt(e.key) - 1;
+                    if (navLinks[index]) {
+                        navLinks[index].click();
+                    }
+                }
+            });
+        }
+
+        // Focus management
+        function addFocusManagement() {
+            // Focus management functionality can be added here if needed
+            // Skip to main content button removed as requested
+        }
+
+        // Accessibility features
+        function addAccessibilityFeatures() {
+            // Accessibility features removed as requested
+        }
+
+        // Initialize advanced UI on page load
+        document.addEventListener('DOMContentLoaded', initializeAdvancedUI);
+
+        // Initialize AOS animations
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Loading states for forms
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function () {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+                    submitBtn.disabled = true;
+                }
+            });
+        });
+
+        // Auto-hide alerts
+        setTimeout(function () {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Rating system
+        function createRatingStars(rating, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('span');
+                star.className = `star ${i <= rating ? 'filled' : ''}`;
+                star.innerHTML = '<i class="fas fa-star"></i>';
+                container.appendChild(star);
+            }
+        }
+
+        // Search functionality
+        function performSearch(query, type) {
+            // This will be implemented in individual pages
+            console.log(`Searching for ${query} in ${type}`);
+        }
+
+        // Utility functions
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container') || createToastContainer();
+            const toast = createToast(message, type);
+            toastContainer.appendChild(toast);
+
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+
+            toast.addEventListener('hidden.bs.toast', () => {
+                toast.remove();
+            });
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+            return container;
+        }
+
+        function createToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            return toast;
+        }
+
+        // Logout function
+        async function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    const response = await fetch('/auth/logout/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast('Logged out successfully', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1000);
+                    } else {
+                        showToast(result.message || 'Logout failed', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error during logout:', error);
+                    showToast('An error occurred during logout', 'danger');
+                }
+            }
+        }
+
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,468 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - BusinessFeedback{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3">My Profile</h1>
+                <p class="lead mb-0">Manage your account and view your feedback activity</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                {% if user_has_business %}
+                <a href="{% url 'edit_profile' %}?type=user" class="btn btn-light btn-lg me-2">
+                    <i class="fas fa-user-edit me-2"></i>Edit Personal Profile
+                </a>
+                {% else %}
+                <a href="{% url 'edit_profile' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Profile Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Profile Sidebar -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body text-center p-4">
+                        <div class="profile-avatar mb-4">
+                            {% if user.userprofile and user.userprofile.profile_picture %}
+                            <img src="{{ user.userprofile.profile_picture.url }}" alt="{{ user.username }}"
+                                class="img-fluid rounded-circle"
+                                style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                                style="width: 150px; height: 150px;">
+                                <i class="fas fa-user fa-3x"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <h4 class="mb-2">{{ user.first_name|add:" "|add:user.last_name|default:user.username }}</h4>
+                        <p class="text-muted mb-3">@{{ user.username }}</p>
+
+                        {% if user.is_verified %}
+                        <span class="badge bg-success mb-3">
+                            <i class="fas fa-check-circle me-1"></i>Verified User
+                        </span>
+                        {% endif %}
+
+                        <div class="profile-stats">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h5 class="text-primary mb-1">{{ total_feedbacks }}</h5>
+                                        <small class="text-muted">Feedbacks Given</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <h5 class="text-primary mb-1">{{ avg_rating_given }}</h5>
+                                        <small class="text-muted">Avg Rating</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            {% if user_has_business %}
+                            <a href="{% url 'edit_business_profile' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                                <i class="fas fa-building me-1"></i>Edit Business Profile
+                            </a>
+                            <a href="{% url 'edit_profile' %}?type=user"
+                                class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                <i class="fas fa-user-edit me-1"></i>Edit Personal Profile
+                            </a>
+                            {% else %}
+                            <a href="{% url 'edit_profile' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                                <i class="fas fa-edit me-1"></i>Edit Profile
+                            </a>
+                            {% endif %}
+                            <button class="btn btn-outline-danger btn-sm w-100" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Details -->
+            <div class="col-lg-8">
+                <!-- Profile Information -->
+                <div class="card shadow-lg border-0 mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user me-2"></i>Profile Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Email</label>
+                                    <p class="mb-0">{{ user.email }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Phone</label>
+                                    <p class="mb-0">
+                                        {% if user.userprofile %}
+                                        {% if user.userprofile.phone_number %}
+                                        {{ user.userprofile.phone_number }}
+                                        {% else %}
+                                        Not provided
+                                        {% endif %}
+                                        {% else %}
+                                        Not provided
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Profession</label>
+                                    <p class="mb-0">
+                                        {% if user.userprofile %}
+                                        {% if user.userprofile.profession %}
+                                        {{ user.userprofile.profession }}
+                                        {% else %}
+                                        Not specified
+                                        {% endif %}
+                                        {% else %}
+                                        Not specified
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Member Since</label>
+                                    <p class="mb-0">{{ user.date_joined|date:"F d, Y" }}</p>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Address</label>
+                                    <p class="mb-0">
+                                        {% if user.userprofile %}
+                                        {% if user.userprofile.address %}
+                                        {{ user.userprofile.address }}
+                                        {% else %}
+                                        Not provided
+                                        {% endif %}
+                                        {% else %}
+                                        Not provided
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if user.userprofile and user.userprofile.bio %}
+                            <div class="col-12">
+                                <div class="info-item">
+                                    <label class="fw-semibold text-muted">Bio</label>
+                                    <p class="mb-0">{{ user.userprofile.bio }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Feedbacks -->
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comments me-2"></i>Recent Feedbacks
+                        </h5>
+                        <a href="{% url 'add_feedback' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-plus me-1"></i>Add Feedback
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if user_feedbacks %}
+                        <div class="feedbacks-list">
+                            {% for feedback in user_feedbacks %}
+                            <div class="feedback-item border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-2">{{ feedback.business.name }}</h6>
+                                        <div class="rating mb-2" id="rating-{{ feedback.id }}"></div>
+                                        <p class="text-muted mb-2">"{{ feedback.comment|truncatechars:100 }}"</p>
+                                        <div class="d-flex gap-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>{{ feedback.created_at|date:"M d, Y" }}
+                                            </small>
+                                            <span class="badge badge-{{ feedback.sentiment|lower }}">
+                                                {{ feedback.get_sentiment_display }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="{% url 'add_feedback' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Give More Feedback
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No feedbacks yet</h5>
+                            <p class="text-muted">Start sharing your experiences with businesses</p>
+                            <a href="{% url 'add_feedback' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add Your First Feedback
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true"
+        data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-sign-out-alt text-danger me-2"></i>Confirm Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <i class="fas fa-exclamation-circle text-warning fa-3x mb-3"></i>
+                    <p class="mb-0">Are you sure you want to logout?</p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="confirmLogout()">
+                        <i class="fas fa-sign-out-alt me-1"></i>Yes, Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-avatar img {
+        border: 4px solid var(--primary-color);
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: var(--gray-100);
+        border-radius: 10px;
+    }
+
+    .info-item {
+        margin-bottom: 1rem;
+    }
+
+    .info-item label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .feedback-item:last-child {
+        border-bottom: none !important;
+        margin-bottom: 0 !important;
+    }
+
+    .badge-success {
+        background: var(--success-color);
+    }
+
+    .badge-danger {
+        background: var(--danger-color);
+    }
+
+    .badge-warning {
+        background: var(--warning-color);
+    }
+
+    .rating {
+        display: inline-flex;
+        gap: 2px;
+    }
+
+    .star {
+        color: var(--gray-300);
+        font-size: 1rem;
+    }
+
+    .star.filled {
+        color: var(--secondary-color);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // // Initialize page
+    // document.addEventListener('DOMContentLoaded', function () {
+    //     createRatingStars();
+    // });
+
+    // function createRatingStars() {
+    //     {% for feedback in user_feedbacks %}
+    //     createRatingStarsForFeedback({{ feedback.rating }}, 'rating-{{ feedback.id }}');
+    // {% endfor %}
+    // }
+
+    // function createRatingStarsForFeedback(rating, containerId) {
+    //     const container = document.getElementById(containerId);
+    //     if (!container) return;
+
+    //     container.innerHTML = '';
+    //     for (let i = 1; i <= 5; i++) {
+    //         const star = document.createElement('span');
+    //         star.className = `star ${i <= rating ? 'filled' : ''}`;
+    //         star.innerHTML = '<i class="fas fa-star"></i>';
+    //         container.appendChild(star);
+    //     }
+    // }
+
+    // async function logout() {
+    //     if (confirm('Are you sure you want to logout?')) {
+    //         try {
+    //             const response = await fetch('/auth/logout/', {
+    //                 method: 'POST',
+    //                 headers: {
+    //                     'Content-Type': 'application/json',
+    //                     'X-CSRFToken': getCookie('csrftoken')
+    //                 }
+    //             });
+
+    //             const result = await response.json();
+
+    //             if (result.success) {
+    //                 showToast('Logged out successfully', 'success');
+    //                 setTimeout(() => {
+    //                     window.location.href = '/';
+    //                 }, 1000);
+    //             } else {
+    //                 showToast(result.message || 'Logout failed', 'danger');
+    //             }
+    //         } catch (error) {
+    //             console.error('Error during logout:', error);
+    //             showToast('An error occurred during logout', 'danger');
+    //         }
+    //     }
+    // }
+
+    // // Helper function to get CSRF token
+    // function getCookie(name) {
+    //     let cookieValue = null;
+    //     if (document.cookie && document.cookie !== '') {
+    //         const cookies = document.cookie.split(';');
+    //         for (let i = 0; i < cookies.length; i++) {
+    //             const cookie = cookies[i].trim();
+    //             if (cookie.substring(0, name.length + 1) === (name + '=')) {
+    //                 cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+    //                 break;
+    //             }
+    //         }
+    //     }
+    //     return cookieValue;
+    // }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        createRatingStars();
+    });
+
+    function createRatingStars() {
+        {% for feedback in user_feedbacks %}
+        createRatingStarsForFeedback({{ feedback.rating }}, 'rating-{{ feedback.id }}');
+    {% endfor %}
+    }
+
+    function createRatingStarsForFeedback(rating, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        container.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            const star = document.createElement('span');
+            star.className = `star ${i <= rating ? 'filled' : ''}`;
+            star.innerHTML = '<i class="fas fa-star"></i>';
+            container.appendChild(star);
+        }
+    }
+
+    // Show logout modal
+    function logout() {
+        const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+        logoutModal.show();
+    }
+
+    // Confirm and perform logout
+    async function confirmLogout() {
+        // Hide the modal
+        const logoutModal = bootstrap.Modal.getInstance(document.getElementById('logoutModal'));
+        logoutModal.hide();
+
+        try {
+            const response = await fetch('/auth/logout/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showToast('Logged out successfully', 'success');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+            } else {
+                showToast(result.message || 'Logout failed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error during logout:', error);
+            showToast('An error occurred during logout', 'danger');
+        }
+    }
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

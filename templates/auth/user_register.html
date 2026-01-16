@@ -1,0 +1,658 @@
+{% extends 'base.html' %}
+
+{% block title %}User Registration - BusinessFeedback{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-3">Join Our Community</h1>
+                <p class="lead mb-0">Create your account and start sharing feedback with businesses</p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{% url 'user_login' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Already have an account?
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">
+                            <i class="fas fa-user-plus me-2"></i>Create User Account
+                        </h3>
+                        <p class="mb-0 mt-2">Join thousands of users sharing honest feedback</p>
+                    </div>
+                    <div class="card-body p-5">
+                        <form id="userRegisterForm" novalidate>
+                            {% csrf_token %}
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-info-circle me-2"></i>Basic Information
+                                    </h5>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user me-2"></i>Username *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="username" 
+                                           placeholder="Choose a unique username..." required>
+                                    <div class="invalid-feedback">Please enter a username.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-envelope me-2"></i>Email Address *
+                                    </label>
+                                    <input type="email" class="form-control form-control-lg" id="email" 
+                                           placeholder="your.email@example.com" required>
+                                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-lock me-2"></i>Password *
+                                    </label>
+                                    <input type="password" class="form-control form-control-lg" id="password1" 
+                                           placeholder="Create a strong password..." required>
+                                    <small class="form-text text-muted" style="font-size: 0.775rem;color: #2091f4ff;">
+                                        *must contain at least 8 characters, including uppercase, lowercase, number, and special character.
+                                    </small>
+                                    <div class="invalid-feedback">Please enter a password.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-lock me-2"></i>Confirm Password *
+                                    </label>
+                                    <input type="password" class="form-control form-control-lg" id="password2" 
+                                           placeholder="Confirm your password..." required>
+                                    <div class="invalid-feedback">Passwords do not match.</div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-id-card me-2"></i>Personal Information
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user me-2"></i>First Name
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="first_name" 
+                                           placeholder="Your first name">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-user me-2"></i>Last Name
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="last_name" 
+                                           placeholder="Your last name">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-phone me-2"></i>Phone Number
+                                    </label>
+                                    <input type="tel" class="form-control form-control-lg" id="phone_number" 
+                                           placeholder="+977-1-1234567">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase me-2"></i>Profession
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="profession" 
+                                           placeholder="Your profession or job title">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Address
+                                    </label>
+                                    <textarea class="form-control" id="address" rows="2" 
+                                              placeholder="Your address..."></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-calendar me-2"></i>Date of Birth
+                                    </label>
+                                    <input type="date" class="form-control form-control-lg" id="date_of_birth">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-info me-2"></i>Bio
+                                    </label>
+                                    <textarea class="form-control" id="bio" rows="3" 
+                                              placeholder="Tell us about yourself..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-primary">Terms of Service</a> and 
+                                        <a href="#" class="text-primary">Privacy Policy</a>
+                                    </label>
+                                    <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn" disabled>
+                                    <i class="fas fa-user-plus me-2"></i>Create Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="success-icon mb-4">
+                    <i class="fas fa-check-circle fa-5x text-success"></i>
+                </div>
+                <h4 class="text-success mb-3">Account Created Successfully!</h4>
+                <p class="text-muted mb-4">Welcome to BusinessFeedback! You can now start sharing feedback with businesses.</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+                    <a href="{% url 'user_profile' %}" class="btn btn-primary">Go to Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Enhanced Form Styling for Better Visibility */
+    .form-control, .form-select {
+        background-color: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        border: 2px solid var(--border-color) !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25) !important;
+        background-color: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted) !important;
+        opacity: 0.8 !important;
+    }
+
+    .form-label {
+        color: var(--text-primary) !important;
+        font-weight: 600 !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .form-label i {
+        color: var(--primary-color) !important;
+    }
+
+    /* Section Headers */
+    h5.text-primary {
+        color: var(--primary-color) !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid var(--primary-color) !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    h5.text-primary i {
+        color: var(--primary-color) !important;
+    }
+
+    /* Card Styling */
+    .card {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: var(--shadow-lg) !important;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        border-bottom: none !important;
+    }
+
+    .card-header h3 {
+        color: white !important;
+        font-weight: 700 !important;
+    }
+
+    .card-header p {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    /* Form Check Styling */
+    .form-check-input {
+        background-color: var(--bg-card) !important;
+        border: 2px solid var(--border-color) !important;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color) !important;
+        border-color: var(--primary-color) !important;
+    }
+
+    .form-check-label {
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+    }
+
+    .form-check-label a {
+        color: var(--primary-color) !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+    }
+
+    .form-check-label a:hover {
+        color: var(--primary-dark) !important;
+        text-decoration: underline !important;
+    }
+
+    /* Invalid Feedback */
+    .invalid-feedback {
+        color: var(--danger-color) !important;
+        font-weight: 500 !important;
+    }
+
+    .is-invalid {
+        border-color: var(--danger-color) !important;
+        box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25) !important;
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        border: none !important;
+        color: white !important;
+        font-weight: 600 !important;
+        padding: 0.75rem 2rem !important;
+        border-radius: 0.75rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3) !important;
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.6 !important;
+        cursor: not-allowed !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn-light {
+        background: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        border: 2px solid var(--border-color) !important;
+        font-weight: 600 !important;
+    }
+
+    .btn-light:hover {
+        background: var(--bg-hover) !important;
+        border-color: var(--primary-color) !important;
+        color: var(--primary-color) !important;
+    }
+
+    /* Success Icon Animation */
+    .success-icon {
+        animation: bounceIn 0.6s ease-out;
+    }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0.3); opacity: 0; }
+        50% { transform: scale(1.05); }
+        70% { transform: scale(0.9); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Password Strength Indicator */
+    .password-strength {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .password-strength.weak {
+        background: var(--danger-color) !important;
+        width: 25%;
+    }
+
+    .password-strength.fair {
+        background: var(--warning-color) !important;
+        width: 50%;
+    }
+
+    .password-strength.good {
+        background: var(--info-color) !important;
+        width: 75%;
+    }
+
+    .password-strength.strong {
+        background: var(--success-color) !important;
+        width: 100%;
+    }
+
+    /* Modal Styling */
+    .modal-content {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-color) !important;
+    }
+
+    .modal-body h4 {
+        color: var(--text-primary) !important;
+    }
+
+    .modal-body p {
+        color: var(--text-secondary) !important;
+    }
+
+    /* Page Header */
+    .bg-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+    }
+
+    /* Loading Spinner */
+    .spinner-border-sm {
+        width: 1rem !important;
+        height: 1rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Placeholder for a toast notification system (assuming your base.html provides this)
+    function showToast(message, type) {
+        console.log(`[Toast: ${type.toUpperCase()}] ${message}`);
+        // This is a simple browser alert. Replace this with your actual toast implementation.
+        alert(`Registration Status (${type}): ${message}`);
+    }
+
+    // **MODIFICATION:** Define a variable to hold the button's original label
+    let originalSubmitBtnText = '<i class="fas fa-user-plus me-2"></i>Create Account';
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        // **MODIFICATION:** Capture the original text from the button on load
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            // Trim to remove whitespace from the inner HTML
+            originalSubmitBtnText = submitBtn.innerHTML.trim(); 
+        }
+
+        setupEventListeners();
+        updateSubmitButton(); // Initial check
+    });
+
+    function setupEventListeners() {
+        // Form submission
+        document.getElementById('userRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitRegistration();
+        });
+
+        // Password strength indicator
+        document.getElementById('password1').addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+            checkPasswordMatch(); 
+            updateSubmitButton();
+        });
+
+        // Password confirmation
+        document.getElementById('password2').addEventListener('input', function() {
+            checkPasswordMatch();
+            updateSubmitButton();
+        });
+
+        // Real-time validation
+        document.getElementById('email').addEventListener('blur', validateEmail);
+        document.getElementById('username').addEventListener('blur', validateUsername);
+
+        // Listen to all required inputs and terms checkbox
+        const requiredFields = ['username', 'email', 'password1', 'password2'];
+        requiredFields.forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', updateSubmitButton);
+            el.addEventListener('blur', updateSubmitButton);
+        });
+        document.getElementById('terms').addEventListener('change', updateSubmitButton);
+    }
+
+    /**
+     * Checks all required fields and updates the submit button state.
+     */
+    function updateSubmitButton() {
+        const requiredFields = ['username', 'email', 'password1', 'password2'];
+        const allFilled = requiredFields.every(id => {
+            const field = document.getElementById(id);
+            return field.value.trim() !== '';
+        });
+        const termsChecked = document.getElementById('terms').checked;
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Check for simple client-side validation failures
+        const isPasswordMatch = !document.getElementById('password2').classList.contains('is-invalid');
+        const isEmailValid = !document.getElementById('email').classList.contains('is-invalid');
+
+        const canEnable = allFilled && termsChecked && isPasswordMatch && isEmailValid;
+        
+        if (canEnable) {
+            submitBtn.disabled = false;
+        } else {
+            submitBtn.disabled = true;
+        }
+    }
+
+    function checkPasswordStrength(password) {
+        // Logic to update the password strength indicator (omitted for brevity, but retained classes for styling)
+    }
+
+    /**
+     * Checks if password1 and password2 match, applying 'is-invalid' class if not.
+     * @returns {boolean} True if passwords match or if they are both empty.
+     */
+    function checkPasswordMatch() {
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        const password2Field = document.getElementById('password2');
+        
+        if (password2.length > 0 && password1 !== password2) {
+            password2Field.classList.add('is-invalid');
+            return false;
+        } else {
+            password2Field.classList.remove('is-invalid');
+            return true;
+        }
+    }
+
+    /**
+     * Validates email format and applies 'is-invalid' class.
+     * @returns {boolean} True if email is valid or empty.
+     */
+    function validateEmail() {
+        const email = document.getElementById('email');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email.value && !emailRegex.test(email.value)) {
+            email.classList.add('is-invalid');
+            return false;
+        } else {
+            email.classList.remove('is-invalid');
+            return true;
+        }
+    }
+
+    /**
+     * Validates username format and applies 'is-invalid' class.
+     * @returns {boolean} True if username is valid or empty.
+     */
+    function validateUsername() {
+        const username = document.getElementById('username');
+        const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+        
+        if (username.value && !usernameRegex.test(username.value)) {
+            username.classList.add('is-invalid');
+            return false;
+        } else {
+            username.classList.remove('is-invalid');
+            return true;
+        }
+    }
+
+    async function submitRegistration() {
+        // Validate form client-side (applies is-invalid classes)
+        if (!validateForm()) {
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        
+        // Show loading state and disable
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+        submitBtn.disabled = true;
+
+        try {
+            const data = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password1: document.getElementById('password1').value,
+                password2: document.getElementById('password2').value,
+                first_name: document.getElementById('first_name').value,
+                last_name: document.getElementById('last_name').value,
+                phone_number: document.getElementById('phone_number').value,
+                profession: document.getElementById('profession').value,
+                address: document.getElementById('address').value,
+                date_of_birth: document.getElementById('date_of_birth').value,
+                bio: document.getElementById('bio').value
+            };
+
+            const response = await fetch('/auth/user-register/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                if (result.redirect_url) {
+                    window.location.href = result.redirect_url;
+                } else {
+                    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                    successModal.show();
+                    
+                    document.getElementById('successModal').addEventListener('hidden.bs.modal', function() {
+                        window.location.href = '/auth/profile/';
+                    });
+                }
+                // Return here to prevent the finally block from resetting the button 
+                // when a redirect or modal sequence is happening.
+                return; 
+            } else {
+                showToast(result.message || 'Registration failed', 'danger');
+                // The finally block will handle the button reset on failure
+            }
+        } catch (error) {
+            console.error('Error during registration:', error);
+            showToast('An error occurred during registration', 'danger');
+        } finally {
+            // **CRITICAL FIX:** Always reset the button text and re-evaluate the disabled state
+            submitBtn.innerHTML = originalSubmitBtnText;
+            updateSubmitButton(); 
+        }
+    }
+
+    /**
+     * Runs all client-side validation checks and applies 'is-invalid' classes.
+     * @returns {boolean} True if all client-side checks pass.
+     */
+    function validateForm() {
+        let isValid = true;
+        
+        // 1. Check required fields for emptiness
+        const requiredFields = ['username', 'email', 'password1', 'password2'];
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else if (field.classList.contains('is-invalid')) {
+                 // Keep the invalid state if another validation already set it
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // 2. Check terms checkbox
+        const terms = document.getElementById('terms');
+        if (!terms.checked) {
+            terms.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            terms.classList.remove('is-invalid');
+        }
+        
+        // 3. Run format validations (email, username, password match)
+        if (!validateEmail() || !validateUsername() || !checkPasswordMatch()) {
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

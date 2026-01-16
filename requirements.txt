@@ -1,0 +1,39 @@
+# Core Django and Database
+django>=4.2.0,<5.0.0
+psycopg2-binary>=2.9.0
+pillow>=10.0.0
+
+# Environment and Configuration
+python-dotenv>=1.0.0
+
+# API and REST Framework
+djangorestframework>=3.14.0
+django-cors-headers>=4.0.0
+django-filter>=23.0.0
+
+# AI and Language Processing
+langchain>=0.1.0
+langchain-community>=0.0.10
+langchain_groq>=0.0.1
+
+# Authentication and Security
+django-otp>=1.2.0
+pyotp>=2.8.0
+django-ratelimit>=4.1.0
+
+# HTTP and Utilities
+requests>=2.31.0
+faker>=19.0.0
+
+# File Security (optional - for enhanced file validation)
+# python-magic>=0.4.27
+
+# Development and Testing (optional)
+# coverage>=7.0.0
+# pytest>=7.0.0
+# pytest-django>=4.5.0
+
+# Production (optional)
+# gunicorn>=21.0.0
+# whitenoise>=6.5.0
+# redis>=4.5.0

@@ -1,0 +1,572 @@
+{% extends 'base.html' %}
+
+{% block title %}User Login - BusinessFeedback{% endblock %}
+
+{% block content %}
+<div class="modern-login-page" style="
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+">
+    <div class="modern-login-container" style="
+        width: 100%;
+        max-width: 1200px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-16);
+        align-items: center;
+    ">
+        <div class="modern-login-welcome modern-animate-fade-in-left">
+            <div class="modern-welcome-content">
+                <div class="modern-brand-logo modern-mb-8" style="
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-3);
+                ">
+                    <div style="
+                        width: 60px;
+                        height: 60px;
+                        border-radius: var(--radius-xl);
+                        background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 1.5rem;
+                    ">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h1 class="modern-text-3xl modern-font-bold modern-text-gray-900">BusinessFeedback</h1>
+                </div>
+
+                <h2 class="modern-text-4xl modern-font-bold modern-text-gray-900 modern-mb-6">
+                    Welcome Back!
+                </h2>
+
+                <p class="modern-text-xl modern-text-gray-600 modern-mb-8" style="line-height: 1.6;">
+                    Sign in to your account and continue sharing feedback with businesses.
+                    Help improve customer experiences through intelligent feedback analysis.
+                </p>
+
+                <div class="modern-features-list">
+                    <div class="modern-feature-item modern-flex modern-items-center modern-gap-3 modern-mb-4">
+                        <div style="
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: #059669;
+                        ">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <span class="modern-text-gray-700">AI-Powered Sentiment Analysis</span>
+                    </div>
+
+                    <div class="modern-feature-item modern-flex modern-items-center modern-gap-3 modern-mb-4">
+                        <div style="
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: #2563eb;
+                        ">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <span class="modern-text-gray-700">Multilingual Support</span>
+                    </div>
+
+                    <div class="modern-feature-item modern-flex modern-items-center modern-gap-3">
+                        <div style="
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, #fef3c7, #fde68a);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: #d97706;
+                        ">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <span class="modern-text-gray-700">Advanced Spam Protection</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modern-login-form-container modern-animate-fade-in-right">
+            <div class="modern-login-card modern-card" style="
+                padding: var(--space-8);
+                background: white;
+                box-shadow: var(--shadow-2xl);
+            ">
+                <div class="modern-login-header modern-text-center modern-mb-8">
+                    <h3 class="modern-text-2xl modern-font-bold modern-text-gray-900 modern-mb-2">
+                        Sign In to Your Account
+                    </h3>
+                    <p class="modern-text-gray-600">
+                        Enter your credentials to access your dashboard
+                    </p>
+                </div>
+
+                <form id="userLoginForm" novalidate>
+                    {% csrf_token %}
+
+                    <div class="modern-form-field modern-mb-6">
+                        <label
+                            class="modern-form-label modern-text-sm modern-font-semibold modern-text-gray-700 modern-mb-2"
+                            style="display: block;">
+                            <i class="fas fa-user modern-mr-2"></i>
+                            Username or Email
+                        </label>
+
+                        <div class="modern-form-input-wrapper" style="position: relative;">
+                            <input type="text" class="modern-input" id="username"
+                                placeholder="Enter your username or email..." required style="padding-left: 1rem;">
+                        </div>
+
+                        <div class="modern-form-error modern-text-sm modern-text-red-600 modern-mt-1" id="usernameError"
+                            style="display: none;">
+                            <i class="fas fa-exclamation-circle"></i> Please enter your username or email.
+                        </div>
+                    </div>
+
+                    <div class="modern-form-field modern-mb-6">
+                        <label
+                            class="modern-form-label modern-text-sm modern-font-semibold modern-text-gray-700 modern-mb-2"
+                            style="display: block;">
+                            <i class="fas fa-lock modern-mr-2"></i>
+                            Password
+                        </label>
+
+                        <div class="modern-form-input-wrapper"
+                            style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="position: relative; flex: 1;">
+                                <input type="password" class="modern-input" id="password"
+                                    placeholder="Enter your password..." required>
+                            </div>
+                            <button type="button" class="modern-button modern-button-secondary" id="togglePassword"
+                                style="padding: 0.5rem 0.75rem;border: none;background: transparent;color: var(--gray-400);cursor: pointer;display: flex;align-items: center;justify-content: center;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+
+                        <div class="modern-form-error modern-text-sm modern-text-red-600 modern-mt-1" id="passwordError"
+                            style="display: none;">
+                            <i class="fas fa-exclamation-circle"></i> Please enter your password.
+                        </div>
+                    </div>
+
+                    <div class="modern-flex modern-justify-between modern-items-center modern-mb-8">
+                        <label class="modern-flex modern-items-center modern-gap-2" style="cursor: pointer;">
+                            <input type="checkbox" class="modern-checkbox" id="rememberMe" style="
+                                       width: 18px;
+                                       height: 18px;
+                                       border-radius: var(--radius);
+                                       border: 2px solid var(--gray-300);
+                                       accent-color: var(--primary-600);
+                                   ">
+                            <span class="modern-text-sm modern-text-gray-700">Remember me</span>
+                        </label>
+                        <a href="#" class="modern-text-sm modern-text-primary-600 hover:underline">
+                            Forgot your password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="modern-button modern-button-primary modern-w-full" id="submitBtn"
+                        disabled style="
+                                width: 100%;
+                                padding: var(--space-4) var(--space-6);
+                                font-size: 1.125rem;
+                                font-weight: 600;
+                            ">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="modern-divider modern-flex modern-items-center modern-mb-8"
+                    style="margin: var(--space-8) 0;">
+                    <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                    <span class="modern-text-sm modern-text-gray-500 modern-px-4">or</span>
+                    <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                </div>
+
+                <div class="modern-business-option modern-text-center">
+                    <h5 class="modern-text-lg modern-font-semibold modern-text-gray-900 modern-mb-2">
+                        Business Owner?
+                    </h5>
+                    <p class="modern-text-sm modern-text-gray-600 modern-mb-4">
+                        Sign in to manage your business and view feedback
+                    </p>
+                    <a href="{% url 'business_register' %}" class="modern-button modern-button-secondary" style="
+                           padding: var(--space-3) var(--space-6);
+                           text-decoration: none;
+                       ">
+                        <i class="fas fa-building"></i>
+                        Create Business Account
+                    </a>
+                </div>
+
+                <div class="modern-signup-link modern-text-center modern-mt-8">
+                    <p class="modern-text-sm modern-text-gray-600">
+                        Don't have an account?
+                        <a href="{% url 'user_register' %}"
+                            class="modern-text-primary-600 modern-font-semibold hover:underline">
+                            Create one here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Added style for invalid inputs to highlight errors */
+    .modern-input.is-invalid {
+        border-color: var(--red-600, #dc2626) !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.25) !important;
+    }
+
+    /* Enhanced Form Styling for Better Visibility */
+    .form-control,
+    .form-select {
+        background-color: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        border: 2px solid var(--border-color) !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25) !important;
+        background-color: var(--bg-card) !important;
+        color: var(--text-primary) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted) !important;
+        opacity: 0.8 !important;
+    }
+
+    .form-label {
+        color: var(--text-primary) !important;
+        font-weight: 600 !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .form-label i {
+        color: var(--primary-color) !important;
+    }
+
+    /* Card Styling */
+    .card {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: var(--shadow-lg) !important;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        border-bottom: none !important;
+    }
+
+    .card-header h3 {
+        color: white !important;
+        font-weight: 700 !important;
+    }
+
+    .card-header p {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    /* Form Check Styling */
+    .form-check-input {
+        background-color: var(--bg-card) !important;
+        border: 2px solid var(--border-color) !important;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color) !important;
+        border-color: var(--primary-color) !important;
+    }
+
+    .form-check-label {
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+    }
+
+    /* Input Group Styling */
+    .input-group .btn {
+        background-color: var(--bg-secondary) !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-secondary) !important;
+    }
+
+    .input-group .btn:hover {
+        background-color: var(--bg-hover) !important;
+        border-color: var(--primary-color) !important;
+        color: var(--primary-color) !important;
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+        border: none !important;
+        color: white !important;
+        font-weight: 600 !important;
+        padding: 0.75rem 2rem !important;
+        border-radius: 0.75rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3) !important;
+    }
+
+    .btn-outline-primary {
+        color: var(--primary-color) !important;
+        border: 2px solid var(--primary-color) !important;
+        background-color: transparent !important;
+        font-weight: 600 !important;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: var(--primary-color) !important;
+        color: white !important;
+        border-color: var(--primary-color) !important;
+    }
+
+    /* Page Header */
+    .bg-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+    }
+
+    /* Loading Spinner */
+    .spinner-border-sm {
+        width: 1rem !important;
+        height: 1rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Placeholder for a toast notification system (assuming your base.html provides this)
+    // IMPORTANT: If you have a real toast implementation, delete this function.
+    //implament toast
+
+    // Define a variable to hold the button's original label
+    let originalSubmitBtnText = '<i class="fas fa-sign-in-alt"></i> Sign In';
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        // Capture the original text from the button on load
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            originalSubmitBtnText = submitBtn.innerHTML.trim();
+        }
+
+        setupEventListeners();
+        checkFormValidity(); // Initial check on page load (important if browser auto-fills)
+    });
+
+    function setupEventListeners() {
+        // Form submission
+        document.getElementById('userLoginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            submitLogin();
+        });
+
+        // Password toggle
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            togglePasswordVisibility();
+        });
+
+        // Enter key on form
+        document.getElementById('userLoginForm').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                submitLogin();
+            }
+        });
+
+        // Set up real-time validation and button enablement
+        const usernameField = document.getElementById('username');
+        const passwordField = document.getElementById('password');
+
+        // Check for button state on input
+        usernameField.addEventListener('input', checkFormValidity);
+        passwordField.addEventListener('input', checkFormValidity);
+
+        // REAL-TIME VALIDATION: Show error message on blur and input if empty
+        usernameField.addEventListener('blur', () => handleFieldValidation(usernameField, 'usernameError'));
+        // On input, only hide the error once the user starts typing, don't re-validate immediately
+        usernameField.addEventListener('input', () => handleFieldValidation(usernameField, 'usernameError', true));
+
+        passwordField.addEventListener('blur', () => handleFieldValidation(passwordField, 'passwordError'));
+        passwordField.addEventListener('input', () => handleFieldValidation(passwordField, 'passwordError', true));
+    }
+
+    /**
+     * Handles the visual validation for a single input field.
+     * @param {HTMLElement} field The input element.
+     * @param {string} errorId The ID of the error message container.
+     * @param {boolean} skipIfFilled If true, validation only runs if the field is empty (used for 'input' event).
+     */
+    function handleFieldValidation(field, errorId, skipIfFilled = false) {
+        const errorElement = document.getElementById(errorId);
+        const isFieldEmpty = field.value.trim().length === 0;
+
+        // If skipIfFilled is true (on 'input' event) AND field is NOT empty, hide error and stop.
+        if (skipIfFilled && !isFieldEmpty) {
+            field.classList.remove('is-invalid');
+            if (errorElement) errorElement.style.display = 'none';
+            return;
+        }
+
+        if (isFieldEmpty) {
+            field.classList.add('is-invalid');
+            if (errorElement) errorElement.style.display = 'block';
+        } else {
+            field.classList.remove('is-invalid');
+            if (errorElement) errorElement.style.display = 'none';
+        }
+    }
+
+    function checkFormValidity() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Button is enabled only if BOTH fields are non-empty
+        const isFormValid = username.length > 0 && password.length > 0;
+        submitBtn.disabled = !isFormValid;
+    }
+
+    function togglePasswordVisibility() {
+        const passwordField = document.getElementById('password');
+        const toggleBtn = document.getElementById('togglePassword');
+        const icon = toggleBtn.querySelector('i');
+
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    async function submitLogin() {
+        // Validate form for submission (will show all errors at once)
+        if (!validateForm()) {
+            return;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Show loading state and disable
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing In...';
+        submitBtn.disabled = true;
+
+        try {
+            const data = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                remember_me: document.getElementById('rememberMe').checked
+            };
+
+            // NOTE: Replace '/auth/user-login/' with your actual API endpoint
+            const response = await fetch('/auth/user-login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showToast('Login successful! Welcome back!', 'success');
+
+                // Redirect on success
+                setTimeout(() => {
+                    if (result.user.is_business_owner) {
+                        window.location.href = '/auth/business-dashboard/';
+                    } else {
+                        window.location.href = '/auth/profile/';
+                    }
+                }, 1000);
+
+                // IMPORTANT: Return here to prevent button reset if redirect is successful
+                return;
+            } else {
+                showToast(result.message || 'Login failed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error during login:', error);
+            showToast('An error occurred during login', 'danger');
+        } finally {
+            // Always reset the button text and check its disabled state
+            submitBtn.innerHTML = originalSubmitBtnText;
+            checkFormValidity();
+        }
+    }
+
+    function validateForm() {
+        let isValid = true;
+
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+
+        // Force validation to display error messages on submission
+        handleFieldValidation(username, 'usernameError');
+        if (username.value.trim().length === 0) {
+            isValid = false;
+        }
+
+        handleFieldValidation(password, 'passwordError');
+        if (password.value.trim().length === 0) {
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}
